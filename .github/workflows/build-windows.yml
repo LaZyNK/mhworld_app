@@ -6,6 +6,9 @@ on:
   push:
     tags: ["v*"]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: windows-latest
@@ -20,3 +23,8 @@ jobs:
         with:
           name: MHW-Tracker-windows
           path: dist/MHW-Tracker.exe
+      - name: Publier dans une Release (quand on pousse un tag v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/MHW-Tracker.exe
