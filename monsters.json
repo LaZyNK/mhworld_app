@@ -1,0 +1,290 @@
+{
+ "0": {
+  "name": "Anjanath",
+  "capture": 25
+ },
+ "1": {
+  "name": "Rathalos",
+  "capture": 20
+ },
+ "4": {
+  "name": "Zorah Magdaros",
+  "capture": 0
+ },
+ "7": {
+  "name": "Grand Jagras",
+  "capture": 30
+ },
+ "9": {
+  "name": "Rathian",
+  "capture": 25
+ },
+ "10": {
+  "name": "Rathian Sakura",
+  "capture": 25
+ },
+ "11": {
+  "name": "Rathalos Azur",
+  "capture": 15
+ },
+ "12": {
+  "name": "Diablos",
+  "capture": 20
+ },
+ "13": {
+  "name": "Diablos Noire",
+  "capture": 15
+ },
+ "14": {
+  "name": "Kirin",
+  "capture": 0
+ },
+ "15": {
+  "name": "Behemoth",
+  "capture": 0
+ },
+ "16": {
+  "name": "Kushala Daora",
+  "capture": 0
+ },
+ "17": {
+  "name": "Lunastra",
+  "capture": 0
+ },
+ "18": {
+  "name": "Teostra",
+  "capture": 0
+ },
+ "19": {
+  "name": "Lavasioth",
+  "capture": 20
+ },
+ "20": {
+  "name": "Deviljho",
+  "capture": 20
+ },
+ "21": {
+  "name": "Barroth",
+  "capture": 25
+ },
+ "22": {
+  "name": "Uragaan",
+  "capture": 20
+ },
+ "23": {
+  "name": "Leshen",
+  "capture": 0
+ },
+ "24": {
+  "name": "Pukei-Pukei",
+  "capture": 25
+ },
+ "25": {
+  "name": "Nergigante",
+  "capture": 0
+ },
+ "26": {
+  "name": "Xeno'jiiva",
+  "capture": 0
+ },
+ "27": {
+  "name": "Kulu-Ya-Ku",
+  "capture": 30
+ },
+ "28": {
+  "name": "Tzitzi-Ya-Ku",
+  "capture": 30
+ },
+ "29": {
+  "name": "Jyuratodus",
+  "capture": 25
+ },
+ "30": {
+  "name": "Tobi-Kadachi",
+  "capture": 25
+ },
+ "31": {
+  "name": "Paolumu",
+  "capture": 25
+ },
+ "32": {
+  "name": "Legiana",
+  "capture": 20
+ },
+ "33": {
+  "name": "Grand Girros",
+  "capture": 30
+ },
+ "34": {
+  "name": "Odogaron",
+  "capture": 20
+ },
+ "35": {
+  "name": "Radobaan",
+  "capture": 25
+ },
+ "36": {
+  "name": "Vaal Hazak",
+  "capture": 0
+ },
+ "37": {
+  "name": "Dodogama",
+  "capture": 30
+ },
+ "38": {
+  "name": "Kulve Taroth",
+  "capture": 0
+ },
+ "39": {
+  "name": "Bazelgeuse",
+  "capture": 30
+ },
+ "51": {
+  "name": "Vieux Leshen",
+  "capture": 0
+ },
+ "61": {
+  "name": "Tigrex",
+  "capture": 20
+ },
+ "62": {
+  "name": "Nargacuga",
+  "capture": 20
+ },
+ "63": {
+  "name": "Barioth",
+  "capture": 20
+ },
+ "64": {
+  "name": "Deviljho Carnage",
+  "capture": 10
+ },
+ "65": {
+  "name": "Brachydios",
+  "capture": 20
+ },
+ "66": {
+  "name": "Glavenus",
+  "capture": 20
+ },
+ "67": {
+  "name": "Glavenus Acide",
+  "capture": 20
+ },
+ "68": {
+  "name": "Anjanath Tonnerre",
+  "capture": 15
+ },
+ "69": {
+  "name": "Pukei-Pukei Corail",
+  "capture": 25
+ },
+ "70": {
+  "name": "Nergigante Chaos",
+  "capture": 0
+ },
+ "71": {
+  "name": "Tobi-Kadachi Vipère",
+  "capture": 25
+ },
+ "72": {
+  "name": "Paolumu Belladone",
+  "capture": 25
+ },
+ "73": {
+  "name": "Legiana Blizzard",
+  "capture": 15
+ },
+ "74": {
+  "name": "Odogaron Désastre",
+  "capture": 15
+ },
+ "75": {
+  "name": "Vaal Hazak Fléau",
+  "capture": 0
+ },
+ "76": {
+  "name": "Bazelgeuse Vulcan",
+  "capture": 10
+ },
+ "77": {
+  "name": "Beotodus",
+  "capture": 25
+ },
+ "78": {
+  "name": "Banbaro",
+  "capture": 25
+ },
+ "79": {
+  "name": "Velkhana",
+  "capture": 0
+ },
+ "80": {
+  "name": "Namielle",
+  "capture": 0
+ },
+ "81": {
+  "name": "Shara Ishvalda",
+  "capture": 0
+ },
+ "87": {
+  "name": "Alatreon",
+  "capture": 0
+ },
+ "88": {
+  "name": "Rathian d'or",
+  "capture": 10
+ },
+ "89": {
+  "name": "Rathalos d'argent",
+  "capture": 10
+ },
+ "90": {
+  "name": "Yian Garuga",
+  "capture": 20
+ },
+ "91": {
+  "name": "Rajang",
+  "capture": 15
+ },
+ "92": {
+  "name": "Rajang Orage",
+  "capture": 10
+ },
+ "93": {
+  "name": "Tigrex Berserk",
+  "capture": 15
+ },
+ "94": {
+  "name": "Zinogre",
+  "capture": 20
+ },
+ "95": {
+  "name": "Zinogre Stygien",
+  "capture": 20
+ },
+ "96": {
+  "name": "Brachydios Tempête",
+  "capture": 0
+ },
+ "97": {
+  "name": "Safi'jiiva",
+  "capture": 0
+ },
+ "98": {
+  "name": "Mannequin d'entraînement",
+  "capture": 0
+ },
+ "99": {
+  "name": "Yian Garuga Balafré",
+  "capture": 15
+ },
+ "100": {
+  "name": "Barioth Crocgivre",
+  "capture": 20
+ },
+ "101": {
+  "name": "Fatalis",
+  "capture": 0
+ }
+}
