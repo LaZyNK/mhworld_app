@@ -22,8 +22,8 @@ Dans tous les cas, mets le jeu en **Fenêtré sans bordure** (Options > Affichag
 ### Option B : le .exe fabriqué par GitHub
 Mets ce dossier dans un dépôt GitHub. Dans l'onglet **Actions**, lance **Build Windows exe**. À la fin, le `.exe` est à télécharger en bas de la page du build.
 
-### Option C : sans .exe
-Après avoir installé Python, double-clique sur `lancer.bat`.
+### Option C : sans .exe (si Windows bloque le .exe)
+Après avoir installé Python, ouvre une invite de commande dans le dossier et tape `python -m pip install PyQt6`, puis `python mhw_tracker.py --raccourci`. Ensuite, utilise le raccourci « MHW Tracker » du bureau.
 
 Si le jeu est lancé **en administrateur**, lance aussi MHW Tracker en administrateur.
 Si Windows SmartScreen bloque le .exe (il n'est pas signé) : « Informations complémentaires » puis « Exécuter quand même ».
@@ -48,11 +48,24 @@ sudo sysctl kernel.yama.ptrace_scope=0    # temporaire, jusqu'au redémarrage
 
 ## Commandes (Windows et Linux)
 
+**Raccourci** : lance une fois `python mhw_tracker.py --raccourci` (`python3` sous Linux).
+Ça crée un raccourci « MHW Tracker » sur le bureau et dans le menu Démarrer : double-clic, et l'overlay se lance sans fenêtre noire.
+
+**À la souris, sur l'overlay :**
 - **Clic gauche maintenu** : déplacer l'overlay (sa position est retenue)
+- **Clic molette** : changer de mode d'affichage (le choix est retenu)
+  - *cible en avant* (par défaut) : le monstre ciblé en grand, encadré en doré, les autres en petites lignes
+  - *tous les monstres* : tout le monde en grand
+  - *cible seule* : uniquement le monstre ciblé
 - **Clic droit** : quitter
+
+Le monstre ciblé est celui que tu verrouilles (lock-on). Sinon, c'est celui épinglé sur la carte ou la cible de la quête. Sans cible, tous les monstres s'affichent en grand.
+
+**Options au lancement :**
 - `--scale 1.3` : agrandir l'overlay
+- `--mode tous|cible|cible_seule` : forcer un mode
 - `--click-through` : les clics traversent l'overlay (place-le d'abord où tu veux)
-- `--console` : affichage dans le terminal, pratique pour tester (`python mhw_tracker.py --console` sous Windows)
+- `--console` : affichage dans le terminal, pratique pour tester
 
 **Les PV restent vides ou les valeurs sont absurdes** : lance le mode `--console` pendant une quête et envoie-moi ce qui s'affiche.
 
