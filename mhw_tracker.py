@@ -495,9 +495,9 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
         os.environ.setdefault("QT_QPA_PLATFORM", "xcb")
     try:
         from PyQt6 import QtCore, QtGui, QtWidgets
-    except ImportError:
-        hint = "pip install PyQt6" if IS_WINDOWS else "sudo dnf install python3-pyqt6"
-        print(f"PyQt6 manquant : {hint}", file=sys.stderr)
+    except ImportError as e:
+        hint = "python -m pip install PyQt6" if IS_WINDOWS else "sudo dnf install python3-pyqt6"
+        print(f"Impossible de charger PyQt6 : {e}\nÀ essayer : {hint}", file=sys.stderr)
         sys.exit(1)
 
     Qt = QtCore.Qt
