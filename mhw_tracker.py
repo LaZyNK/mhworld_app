@@ -30,108 +30,130 @@ HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 # ---------------------------------------------------------------------------
 # Version et mise à jour automatique
 # ---------------------------------------------------------------------------
-VERSION = 6
-UPDATE_BASE = "https://raw.githubusercontent.com/LaZyNK/mhworld_app/main/"
+VERSION = 7
+REPO = "LaZyNK/mhworld_app"
+RELEASES_API = f"https://api.github.com/repos/{REPO}/releases/latest"
+RELEASES_PAGE = f"https://github.com/{REPO}/releases"
+# Les fichiers sont pris au tag de la Release (version publiée et testée), jamais sur main.
+RAW_AT_TAG = "https://raw.githubusercontent.com/" + REPO + "/{tag}/{name}"
 # Garder LISEZMOI.md dans le dépôt : les versions ≤ 3 le téléchargent encore.
 UPDATE_FILES = ["mhw_tracker.py", "monsters.json", "README.md", "LISEZMOI.md", "lancer.sh", "lancer.bat",
                 "icon.png"]
-RELEASES_API = "https://api.github.com/repos/LaZyNK/mhworld_app/releases/latest"
 APPIMAGE = os.environ.get("APPIMAGE")  # défini quand on tourne depuis l'AppImage
+UPDATE_MODES = ("notifier", "auto", "off")
 
 
-def check_for_update(quiet=False) -> bool:
-    """Télécharge la nouvelle version depuis GitHub si elle existe.
-    Renvoie True si des fichiers ont été remplacés (il faut alors redémarrer)."""
+# --- Réglages (mode de mise à jour) -----------------------------------------
+def config_path() -> Path:
+    if IS_WINDOWS:
+        base = Path(os.environ.get("APPDATA", Path.home()))
+    else:
+        base = Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config"))
+    return base / "mhw-tracker" / "config.json"
+
+
+def load_config() -> dict:
+    try:
+        return json.loads(config_path().read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+
+def save_config(cfg: dict):
+    p = config_path()
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(cfg, indent=1), encoding="utf-8")
+
+
+def update_mode() -> str:
+    mode = load_config().get("maj_mode", "notifier")
+    return mode if mode in UPDATE_MODES else "notifier"
+
+
+# --- Mise à jour : 1) vérifier, 2) installer seulement si on le demande -----
+def _http_get(url: str, timeout: float = 6) -> bytes:
+    import urllib.request
+    req = urllib.request.Request(url, headers={"User-Agent": "mhw-tracker",
+                                               "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
+
+
+def fetch_update_info() -> dict | None:
+    """Renvoie la dernière Release si elle est plus récente, sinon None.
+    Ne télécharge et ne modifie rien."""
     if getattr(sys, "frozen", False):
-        return False  # version .exe : pas de mise à jour des fichiers
+        return None
+    rel = json.loads(_http_get(RELEASES_API))
+    tag = str(rel.get("tag_name", ""))
+    try:
+        remote = int(tag.lstrip("v").split(".")[0])
+    except ValueError:
+        return None
+    if remote <= VERSION:
+        return None
+    asset = next((a for a in rel.get("assets", []) if a["name"].endswith(".AppImage")), None)
+    notes = (rel.get("body") or "").strip()
+    return {"version": remote, "tag": tag, "notes": notes, "page": rel.get("html_url") or RELEASES_PAGE,
+            "compare": f"https://github.com/{REPO}/compare/v{VERSION}...{tag}",
+            "appimage_url": asset["browser_download_url"] if asset else None}
+
+
+def apply_update(info: dict, log=print) -> bool:
+    """Installe la version décrite par fetch_update_info(). Renvoie True si réussi."""
+    try:
+        if APPIMAGE:
+            if not info.get("appimage_url"):
+                raise ValueError("pas d'AppImage dans cette Release")
+            target = Path(APPIMAGE)
+            tmp = target.with_name(target.name + ".new")
+            log(f"Téléchargement de l'AppImage v{info['version']}…")
+            data = _http_get(info["appimage_url"], timeout=180)
+            if len(data) < 1_000_000:
+                raise ValueError("fichier téléchargé trop petit")
+            tmp.write_bytes(data)
+            tmp.chmod(0o755)
+            tmp.replace(target)
+        else:
+            log(f"Téléchargement de la v{info['version']}…")
+            files = {n: _http_get(RAW_AT_TAG.format(tag=info["tag"], name=n), timeout=20) for n in UPDATE_FILES}
+            compile(files["mhw_tracker.py"], "mhw_tracker.py", "exec")  # le nouveau code doit être valide
+            json.loads(files["monsters.json"])
+            for name, data in files.items():
+                target = HERE / name
+                tmp = target.with_name(target.name + ".new")
+                tmp.write_bytes(data)
+                if target.exists():
+                    target.replace(target.with_name(target.name + ".bak"))  # ancienne version gardée
+                tmp.replace(target)
+    except Exception as e:
+        log(f"Mise à jour annulée ({e}) : on garde la version actuelle.")
+        return False
+    log(f"MHW Tracker mis à jour en v{info['version']}.")
+    return True
+
+
+def open_url(url: str):
+    import webbrowser
+    try:
+        webbrowser.open(url)
+    except Exception:
+        pass
+
+
+def spawn_new_instance():
+    """Lance une nouvelle instance avec les mêmes options (après une mise à jour)."""
+    import subprocess
+    args = [a for a in sys.argv[1:] if a != "--maj"]
     if APPIMAGE:
-        return check_for_appimage_update(quiet)
-    import urllib.request
-
-    def get(name: str) -> bytes:
-        req = urllib.request.Request(UPDATE_BASE + name + f"?t={int(time.time())}",
-                                     headers={"User-Agent": "mhw-tracker", "Cache-Control": "no-cache"})
-        with urllib.request.urlopen(req, timeout=5) as r:
-            return r.read()
-
-    try:
-        remote = json.loads(get("version.json"))
-        remote_version = int(remote.get("version", 0))
-    except Exception as e:
-        if not quiet:
-            print(f"Vérification des mises à jour impossible ({e}) : on continue.")
-        return False
-    if remote_version <= VERSION:
-        if not quiet:
-            print(f"MHW Tracker v{VERSION} : à jour.")
-        return False
-
-    print(f"Mise à jour v{VERSION} → v{remote_version}…")
-    try:
-        files = {name: get(name) for name in UPDATE_FILES}
-        compile(files["mhw_tracker.py"], "mhw_tracker.py", "exec")  # le nouveau code doit être valide
-        json.loads(files["monsters.json"])
-    except Exception as e:
-        print(f"Mise à jour annulée ({e}) : on garde la version actuelle.")
-        return False
-    for name, data in files.items():
-        target = HERE / name
-        tmp = target.with_name(target.name + ".new")
-        tmp.write_bytes(data)
-        if target.exists():
-            target.replace(target.with_name(target.name + ".bak"))
-        tmp.replace(target)
-    (HERE / "version.json").write_text(json.dumps({"version": remote_version}), encoding="utf-8")
-    print(f"MHW Tracker mis à jour en v{remote_version}.")
-    return True
-
-
-def check_for_appimage_update(quiet=False) -> bool:
-    """Version AppImage : remplace le fichier .AppImage par celui de la dernière Release."""
-    import urllib.request
-    try:
-        req = urllib.request.Request(RELEASES_API, headers={"User-Agent": "mhw-tracker",
-                                                            "Accept": "application/vnd.github+json"})
-        with urllib.request.urlopen(req, timeout=5) as r:
-            rel = json.loads(r.read())
-        remote_version = int(str(rel.get("tag_name", "v0")).lstrip("v").split(".")[0])
-        asset = next(a for a in rel.get("assets", []) if a["name"].endswith(".AppImage"))
-    except Exception as e:
-        if not quiet:
-            print(f"Vérification des mises à jour impossible ({e}) : on continue.")
-        return False
-    if remote_version <= VERSION:
-        if not quiet:
-            print(f"MHW Tracker v{VERSION} : à jour.")
-        return False
-    target = Path(APPIMAGE)
-    tmp = target.with_name(target.name + ".new")
-    print(f"Mise à jour v{VERSION} → v{remote_version} (téléchargement de l'AppImage)…")
-    try:
-        req = urllib.request.Request(asset["browser_download_url"], headers={"User-Agent": "mhw-tracker"})
-        with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
-            while chunk := r.read(1 << 20):
-                f.write(chunk)
-        if tmp.stat().st_size < 1_000_000:
-            raise ValueError("fichier téléchargé trop petit")
-        tmp.chmod(0o755)
-        tmp.replace(target)
-    except Exception as e:
-        tmp.unlink(missing_ok=True)
-        print(f"Mise à jour annulée ({e}) : on garde la version actuelle.")
-        return False
-    print(f"MHW Tracker mis à jour en v{remote_version}.")
-    return True
+        subprocess.Popen([APPIMAGE, *args], close_fds=True)
+    else:
+        subprocess.Popen([sys.executable, str(Path(__file__).resolve()), *args],
+                         cwd=str(HERE), close_fds=True)
 
 
 def restart():
-    """Relance le programme avec les mêmes options (après une mise à jour)."""
-    import subprocess
-    if APPIMAGE:
-        subprocess.Popen([APPIMAGE, *sys.argv[1:]], close_fds=True)
-    else:
-        subprocess.Popen([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]],
-                         cwd=str(HERE), close_fds=True)
+    spawn_new_instance()
     sys.exit(0)
 
 
@@ -643,7 +665,7 @@ def run_console(conn: Connection, interval: float):
 # Overlay Qt
 # ---------------------------------------------------------------------------
 def run_overlay(conn: Connection, interval: float, click_through: bool, scale: float,
-                forced_mode: str | None = None):
+                forced_mode: str | None = None, maj_mode: str = "off"):
     # Le jeu tourne sous XWayland : on y place aussi l'overlay, sinon
     # « toujours au-dessus » est ignoré sous Wayland (GNOME/KDE).
     if not IS_WINDOWS:
@@ -660,6 +682,7 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
     MODES = ["tous", "cible", "cible_seule"]
     MODE_LABEL = {"tous": "tous les monstres", "cible": "cible en avant", "cible_seule": "cible seule"}
     HEADER_H, FULL_H, COMPACT_H, PAD = 48, 84, 30, 8
+    BANNER_H = 82
     W = 380
 
     # Palette « chasseur » : cuir sombre, or, vert capture
@@ -946,6 +969,12 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             self._drag = None
             self._hover_close = False
             self.setMouseTracking(True)
+            # Mise à jour : None | "available" | "installing" | "done" | "failed"
+            self.upd_state, self.upd_info, self.upd_msg = None, None, ""
+            self._buttons = {}
+            if maj_mode != "off":
+                import threading
+                threading.Thread(target=self._check_update, daemon=True).start()
             self._mode_msg_until = 0.0
             self.settings = QtCore.QSettings("mhw-tracker", "overlay")
             pos = self.settings.value("pos")
@@ -960,6 +989,31 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             self.anim.timeout.connect(self._animate)
             self.anim.start(50)
             self.refresh()
+
+        # -- Mise à jour (en arrière-plan, sans jamais rien installer sans accord) --
+        def _check_update(self):
+            try:
+                info = fetch_update_info()
+            except Exception:
+                return
+            if not info:
+                return
+            self.upd_info = info
+            if maj_mode == "auto":
+                self._install_update()
+            else:
+                self.upd_state = "available"
+
+        def _install_update(self):
+            self.upd_state = "installing"
+            msgs = []
+            ok = apply_update(self.upd_info, log=msgs.append)
+            self.upd_msg = msgs[-1] if msgs else ""
+            self.upd_state = "done" if ok else "failed"
+
+        def _start_install(self):
+            import threading
+            threading.Thread(target=self._install_update, daemon=True).start()
 
         def _animate(self):
             if self.snap and any(x["capturable"] for x in self.snap["monsters"]):
@@ -977,8 +1031,13 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
         def refresh(self):
             self.snap = conn.tick()
             rows = self.layout_rows()
+            if self.upd_state == "done":
+                spawn_new_instance()
+                QtWidgets.QApplication.quit()
+                return
             body = sum(FULL_H if full else COMPACT_H for _, full in rows) or 40
-            h = int((HEADER_H + body + PAD) * scale)
+            banner = BANNER_H if self.upd_state else 0
+            h = int((HEADER_H + banner + body + PAD) * scale)
             if h != self.height():
                 self.resize(self.width(), h)
             self.update()
@@ -996,8 +1055,21 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
                 self._hover_close = False
                 self.update()
 
+        def _button_at(self, e):
+            pt = QtCore.QPointF(e.position().x() / scale, e.position().y() / scale)
+            return next((k for k, r in self._buttons.items() if r.contains(pt)), None)
+
         def mousePressEvent(self, e):
-            if e.button() == Qt.MouseButton.LeftButton and self._on_close(e):
+            btn = self._button_at(e) if e.button() == Qt.MouseButton.LeftButton else None
+            if btn == "voir" and self.upd_info:
+                open_url(self.upd_info["page"])
+            elif btn == "installer" and self.upd_state in ("available", "failed"):
+                self._start_install()
+            elif btn == "plus_tard":
+                self.upd_state = None
+                self._buttons = {}
+                self.refresh()
+            elif e.button() == Qt.MouseButton.LeftButton and self._on_close(e):
                 QtWidgets.QApplication.quit()
             elif e.button() == Qt.MouseButton.LeftButton:
                 self._drag = e.globalPosition().toPoint() - self.pos()
@@ -1007,7 +1079,7 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
                 self._mode_msg_until = time.monotonic() + 2.5
                 self.refresh()
         def mouseMoveEvent(self, e):
-            hover = self._on_close(e)
+            hover = self._on_close(e) or self._button_at(e) is not None
             if hover != self._hover_close:
                 self._hover_close = hover
                 self.setCursor(Qt.CursorShape.PointingHandCursor if hover else Qt.CursorShape.ArrowCursor)
@@ -1019,6 +1091,46 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             if self._drag is not None:
                 self.settings.setValue("pos", self.pos())
             self._drag = None
+
+        def draw_update_banner(self, p, w, top):
+            box = QtCore.QRectF(8, top + 2, w - 16, BANNER_H - 8)
+            p.setPen(QtGui.QPen(QtGui.QColor(110, 160, 230, 170), 1.2))
+            p.setBrush(QtGui.QColor(60, 100, 170, 45))
+            p.drawRoundedRect(box, 8, 8)
+            info = self.upd_info or {}
+            p.setFont(F(9, True)); p.setPen(QtGui.QColor(160, 200, 255))
+            title = {"available": f"Nouvelle version v{info.get('version')} disponible (actuelle : v{VERSION})",
+                     "installing": f"Installation de la v{info.get('version')}…",
+                     "failed": "La mise à jour a échoué"}.get(self.upd_state, "")
+            p.drawText(QtCore.QRectF(box.x() + 10, box.y() + 5, box.width() - 20, 18),
+                       Qt.AlignmentFlag.AlignVCenter, title)
+            # Ligne de détail : 1re ligne des notes de version, ou message d'erreur
+            detail = self.upd_msg if self.upd_state == "failed" else \
+                next((l.strip(" -*#") for l in info.get("notes", "").splitlines() if l.strip(" -*#")), "")
+            p.setFont(F(8)); p.setPen(C_MUTED)
+            fm = QtGui.QFontMetricsF(p.font())
+            p.drawText(QtCore.QRectF(box.x() + 10, box.y() + 23, box.width() - 20, 16), Qt.AlignmentFlag.AlignVCenter,
+                       fm.elidedText(detail, Qt.TextElideMode.ElideRight, box.width() - 20))
+            # Boutons
+            self._buttons = {}
+            if self.upd_state == "installing":
+                return
+            specs = [("voir", "Voir les changements", False),
+                     ("installer", "Réessayer" if self.upd_state == "failed" else "Installer", True),
+                     ("plus_tard", "Plus tard", False)]
+            x, by = box.x() + 10, box.y() + 44
+            p.setFont(F(8, True))
+            fm = QtGui.QFontMetricsF(p.font())
+            for key, label, primary in specs:
+                bw = fm.horizontalAdvance(label) + 18
+                r = QtCore.QRectF(x, by, bw, 20)
+                p.setPen(QtGui.QPen(QtGui.QColor(110, 160, 230), 1))
+                p.setBrush(QtGui.QColor(70, 120, 200, 200) if primary else QtGui.QColor(255, 255, 255, 12))
+                p.drawRoundedRect(r, 6, 6)
+                p.setPen(C_TEXT)
+                p.drawText(r, Qt.AlignmentFlag.AlignCenter, label)
+                self._buttons[key] = r
+                x += bw + 6
 
         def paintEvent(self, _):
             p = QtGui.QPainter(self)
@@ -1068,17 +1180,24 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             p.setPen(QtGui.QPen(QtGui.QBrush(sep), 1))
             p.drawLine(QtCore.QPointF(12, HEADER_H - 6), QtCore.QPointF(w - 12, HEADER_H - 6))
 
+            top = HEADER_H
+            if self.upd_state:
+                self.draw_update_banner(p, w, top)
+                top += BANNER_H
+            else:
+                self._buttons = {}
+
             p.setFont(F(9)); p.setPen(C_MUTED)
             if not snap:
-                p.drawText(QtCore.QRectF(14, HEADER_H, w - 28, 36), Qt.TextFlag.TextWordWrap, conn.status)
+                p.drawText(QtCore.QRectF(14, top, w - 28, 36), Qt.TextFlag.TextWordWrap, conn.status)
                 return
             rows = self.layout_rows()
             if not rows:
-                p.drawText(QtCore.QRectF(14, HEADER_H, w - 28, 32), Qt.AlignmentFlag.AlignVCenter,
+                p.drawText(QtCore.QRectF(14, top, w - 28, 32), Qt.AlignmentFlag.AlignVCenter,
                            "Aucun grand monstre dans la zone")
                 return
 
-            y = HEADER_H
+            y = top
             for mon, full in rows:
                 text, col, icon = status_of(mon)
                 if full:
@@ -1203,7 +1322,12 @@ def main():
     ap.add_argument("--mode", choices=["tous", "cible", "cible_seule"],
                     help="affichage des monstres (sinon : le dernier choisi au clic molette)")
     ap.add_argument("--sans-maj", action="store_true",
-                    help="ne pas chercher de mise à jour au démarrage")
+                    help="ne pas chercher de mise à jour, pour ce lancement seulement")
+    ap.add_argument("--maj", action="store_true",
+                    help="installer tout de suite la mise à jour disponible")
+    ap.add_argument("--maj-mode", choices=UPDATE_MODES,
+                    help="notifier (défaut : prévient, installe seulement si tu le demandes), "
+                         "auto (installe sans demander) ou off (ne vérifie jamais). Retenu pour la suite.")
     ap.add_argument("--raccourci", action="store_true",
                     help="crée un raccourci MHW Tracker sur le bureau et dans le menu Démarrer")
     args = ap.parse_args()
@@ -1211,14 +1335,47 @@ def main():
     if args.raccourci:
         sys.exit(create_shortcut())
 
-    if not args.sans_maj and check_for_update(quiet=not args.console):
-        restart()
+    if args.maj_mode:
+        cfg = load_config()
+        cfg["maj_mode"] = args.maj_mode
+        save_config(cfg)
+        print(f"Mode de mise à jour : {args.maj_mode} (enregistré dans {config_path()})")
+    mode = "off" if args.sans_maj else update_mode()
+
+    if args.maj:
+        try:
+            info = fetch_update_info()
+        except Exception as e:
+            info = None
+            print(f"Vérification impossible : {e}")
+        if info:
+            print(f"Nouvelle version v{info['version']} — changements : {info['page']}")
+            if apply_update(info):
+                restart()
+        else:
+            print(f"MHW Tracker v{VERSION} : pas de nouvelle version.")
+        mode = "off"
+
+    if args.console and mode != "off":
+        try:
+            info = fetch_update_info()
+        except Exception:
+            info = None
+        if info and mode == "auto" and apply_update(info):
+            restart()
+        elif info:
+            print(f"\n*** Nouvelle version v{info['version']} disponible (actuelle : v{VERSION}) ***")
+            if info["notes"]:
+                print(info["notes"][:600])
+            print(f"Changements : {info['page']}")
+            print("Pour l'installer : relance avec l'option --maj\n")
+            time.sleep(4)
 
     conn = Connection(load_monster_db(), args.pid)
     if args.console:
         run_console(conn, args.interval)
     else:
-        run_overlay(conn, args.interval, args.click_through, args.scale, args.mode)
+        run_overlay(conn, args.interval, args.click_through, args.scale, args.mode, mode)
 
 
 if __name__ == "__main__":

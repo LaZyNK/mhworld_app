@@ -46,18 +46,24 @@ jobs:
           grep -q "En attente" console.log
           [ "$c2" = "124" ]   # 124 = toujours en marche quand le délai a expiré : pas de plantage
 
-      - name: Lire la version
+      - name: Lire la version et les notes
         id: v
-        run: echo "n=$(grep -m1 '^VERSION = ' mhw_tracker.py | cut -d' ' -f3)" >> "$GITHUB_OUTPUT"
+        run: |
+          n=$(grep -m1 '^VERSION = ' mhw_tracker.py | cut -d' ' -f3)
+          j=$(jq -r .version version.json)
+          if [ "$n" != "$j" ]; then echo "VERSION ($n) et version.json ($j) diffèrent"; exit 1; fi
+          echo "n=$n" >> "$GITHUB_OUTPUT"
+          { echo "## Nouveautés"; echo; jq -r '.notes // "Pas de notes pour cette version."' version.json; echo
+            echo "---"
+            echo "**Linux :** télécharge l'AppImage, rends-la exécutable et lance-la. **Windows :** voir le README (méthode Python)."
+            echo "Détail du code modifié : https://github.com/${{ github.repository }}/commits/v$n"; } > notes.md
 
       - name: Publier la Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.v.outputs.n }}
-          name: MHW Tracker v${{ steps.v.outputs.n }} (Linux AppImage)
+          name: MHW Tracker v${{ steps.v.outputs.n }}
           target_commitish: ${{ github.sha }}
           make_latest: true
-          body: |
-            AppImage Linux (Fedora, Ubuntu, Arch, SteamOS…) : télécharge le fichier, rends-le exécutable et lance-le.
-            Elle se met à jour toute seule au démarrage. Instructions complètes dans le README.
+          body_path: notes.md
           files: MHW-Tracker-x86_64.AppImage

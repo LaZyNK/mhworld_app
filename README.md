@@ -13,7 +13,7 @@ Il est prévu pour la **dernière version de MHW (15.23)**, qui n'est plus mise 
 
 > **Dans le jeu**, mets l'affichage en **Fenêtré sans bordure** (Options › Affichage). En plein écran exclusif, l'overlay reste caché derrière le jeu.
 
-**Sommaire :** [Windows](#windows) · [Linux](#linux) · [Utilisation](#utilisation) · [Mises à jour](#mises-à-jour-automatiques) · [Problèmes fréquents](#problèmes-fréquents) · [Désinstaller](#désinstaller)
+**Sommaire :** [Windows](#windows) · [Linux](#linux) · [Utilisation](#utilisation) · [Mises à jour](#mises-à-jour) · [Problèmes fréquents](#problèmes-fréquents) · [Désinstaller](#désinstaller)
 
 ---
 
@@ -142,16 +142,29 @@ python3 mhw_tracker.py --console
 | `--mode tous` / `cible` / `cible_seule` | forcer un mode d'affichage |
 | `--click-through` | les clics traversent l'overlay (place-le d'abord ; la croix n'est alors plus cliquable : le fermer depuis le terminal avec Ctrl+C ou le gestionnaire des tâches) |
 | `--console` | affichage dans le terminal, sans overlay |
-| `--sans-maj` | ne pas chercher de mise à jour au démarrage |
+| `--sans-maj`, `--maj`, `--maj-mode` | voir [Mises à jour](#mises-à-jour) |
 | `--raccourci` | créer le raccourci (bureau et menu Démarrer, ou menu des applications sous Linux) |
 
 ---
 
-## Mises à jour automatiques
+## Mises à jour
 
-À chaque lancement, l'overlay vérifie sur GitHub si une nouvelle version existe. Si c'est le cas, il la télécharge, remplace ses fichiers et redémarre tout seul. L'ancienne version est gardée à côté (fichiers `.bak`).
-Sans internet, il démarre simplement avec la version actuelle.
-Avec l'AppImage, c'est le fichier `.AppImage` lui-même qui est remplacé par celui de la dernière Release.
+Au lancement, l'overlay vérifie s'il existe une nouvelle version publiée. **Il n'installe rien sans ton accord** : un bandeau propose trois boutons.
+- **Voir les changements** : ouvre la page de la version, avec ce qui a changé et le code modifié.
+- **Installer** : télécharge la version, remplace les fichiers (l'ancienne version reste à côté, en `.bak`) et redémarre.
+- **Plus tard** : masque le bandeau jusqu'au prochain lancement.
+
+Les mises à jour viennent **uniquement des Releases** : des versions publiées, après fabrication et tests automatiques sur GitHub. Elles ne viennent jamais directement de la branche `main`. Avec l'AppImage, c'est le fichier `.AppImage` lui-même qui est remplacé.
+
+| Commande | Effet |
+|---|---|
+| `--maj` | installer tout de suite la mise à jour disponible |
+| `--maj-mode notifier` | *(par défaut)* prévenir, installer seulement si tu cliques sur « Installer » |
+| `--maj-mode auto` | installer sans demander (comme avant) |
+| `--maj-mode off` | ne jamais vérifier, par exemple si tu gères tes mises à jour toi-même avec `git pull` |
+| `--sans-maj` | ne pas vérifier, pour ce lancement seulement |
+
+Le mode choisi est retenu (fichier `config.json` dans `%APPDATA%\mhw-tracker` sous Windows, `~/.config/mhw-tracker` sous Linux).
 
 ---
 
@@ -175,9 +188,10 @@ MHW Tracker ne s'installe pas dans le système : il suffit d'effacer ses fichier
 ### Windows
 1. Supprime le **dossier** de MHW Tracker (par exemple `Documents\mhw-tracker`).
 2. Supprime le raccourci **MHW Tracker** du bureau. Pour celui du menu Démarrer : clic droit dessus › *Ouvrir l'emplacement du fichier*, puis supprime-le.
-3. *(Facultatif)* Efface les réglages enregistrés (position, mode). Dans une invite de commande :
+3. *(Facultatif)* Efface les réglages enregistrés (position, mode, mises à jour). Dans une invite de commande :
    ```
    reg delete HKCU\Software\mhw-tracker /f
+   rmdir /s /q "%APPDATA%\mhw-tracker"
    ```
 4. *(Facultatif)* Désinstalle PyQt6 : `python -m pip uninstall -y PyQt6 PyQt6-Qt6 PyQt6-sip`.
    Pour retirer aussi Python : *Paramètres › Applications › Applications installées › Python*, puis *Désinstaller*. Ne le fais que si aucun autre programme ne s'en sert.
@@ -187,7 +201,7 @@ MHW Tracker ne s'installe pas dans le système : il suffit d'effacer ses fichier
 rm -rf ~/mhw-tracker                               # le dossier (avec le .venv sur SteamOS)
 rm -f ~/Applications/MHW-Tracker-x86_64.AppImage   # l'AppImage, là où tu l'as rangée
 rm -f ~/.local/share/applications/mhw-tracker.desktop ~/.local/share/icons/mhw-tracker.png
-rm -rf ~/.config/mhw-tracker                       # réglages (position, mode)
+rm -rf ~/.config/mhw-tracker                       # réglages (position, mode, mises à jour)
 ```
 Si tu avais modifié le réglage de sécurité `ptrace_scope` (Ubuntu, Mint, Debian…), remets-le comme avant :
 ```bash
@@ -207,4 +221,4 @@ sudo sysctl kernel.yama.ptrace_scope=1
 Monster Hunter est une marque de Capcom. Ce projet de fans n'est ni affilié à Capcom, ni approuvé par Capcom.
 
 ### Publier une nouvelle version (développement)
-Augmenter `VERSION` dans `mhw_tracker.py` **et** le nombre dans `version.json` (même valeur), puis pousser sur `main`. Les overlays installés se mettront à jour au prochain lancement. Le changement de `version.json` lance aussi GitHub Actions, qui fabrique l'AppImage, la teste et la publie dans une Release `vN`.
+Augmenter `VERSION` dans `mhw_tracker.py` **et** `version` dans `version.json` (même valeur), écrire les `notes` dans `version.json`, puis pousser sur `main`. Les overlays installés proposeront la mise à jour une fois la Release publiée. Le changement de `version.json` lance aussi GitHub Actions, qui fabrique l'AppImage, la teste et la publie dans une Release `vN`.

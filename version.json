@@ -1,1 +1,4 @@
-{"version": 6}
+{
+ "version": 7,
+ "notes": "- Mises à jour : l'overlay prévient au lieu d'installer tout seul. Boutons « Voir les changements », « Installer » et « Plus tard ».\n- Les mises à jour viennent uniquement d'une version publiée et testée (Release), plus jamais directement de la branche main.\n- Nouvelles options : --maj (installer maintenant) et --maj-mode notifier|auto|off (retenu pour la suite)."
+}
