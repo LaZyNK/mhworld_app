@@ -24,6 +24,10 @@ echo "Interpréteur : $PY"
 mkdir -p "$APPDIR/opt/extra-libs" tmpdeb
 (cd tmpdeb && apt-get download libxcb-cursor0 && dpkg -x libxcb-cursor0_*.deb x)
 cp -a tmpdeb/x/usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0* "$APPDIR/opt/extra-libs/"
+# … et à côté des bibliothèques de Qt, où Qt la cherche en priorité
+QTLIB=$(dirname "$(find "$APPDIR/opt" -name 'libQt6XcbQpa.so.6' | head -1)")
+echo "Bibliothèques Qt : $QTLIB"
+cp -a tmpdeb/x/usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0* "$QTLIB/"
 
 # 4. L'application
 mkdir -p "$APPDIR/opt/mhw-tracker"
