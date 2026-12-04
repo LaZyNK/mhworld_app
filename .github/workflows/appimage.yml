@@ -43,7 +43,7 @@ jobs:
             grep -n "LD_LIBRARY_PATH" squashfs-root/AppRun.python || echo "AppRun.python ne touche pas LD_LIBRARY_PATH"
             QT_DEBUG_PLUGINS=1 timeout 8 xvfb-run -a ./MHW-Tracker-x86_64.AppImage --sans-maj 2>&1 | grep -iE "cannot|error|not found|failed" | head -15 || true
           fi
-          grep -q "En attente" console.log
+          grep -qE "En attente|Waiting for" console.log
           [ "$c2" = "124" ]   # 124 = toujours en marche quand le délai a expiré : pas de plantage
 
       - name: Lire la version et les notes
