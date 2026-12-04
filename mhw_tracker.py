@@ -17,6 +17,7 @@ version du jeu ciblée : 15.23 (build 421810, dernière version de MHW).
 
 import argparse
 import json
+import math
 import os
 import struct
 import sys
@@ -402,6 +403,7 @@ class GameReader:
                 "max_hp": max_hp,
                 "ratio": ratio,
                 "capture_threshold": threshold,
+                "weak": info.get("weak", []),
                 "can_be_captured": threshold > 0,
                 "capturable": threshold > 0 and 0 < cur_hp and ratio <= threshold,
                 "dead": cur_hp <= 0,
@@ -549,7 +551,277 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
 
     MODES = ["tous", "cible", "cible_seule"]
     MODE_LABEL = {"tous": "tous les monstres", "cible": "cible en avant", "cible_seule": "cible seule"}
-    FULL_H, COMPACT_H = 52, 26
+    HEADER_H, FULL_H, COMPACT_H, PAD = 48, 84, 30, 8
+    W = 380
+
+    # Palette « chasseur » : cuir sombre, or, vert capture
+    C_BG_TOP = QtGui.QColor(28, 24, 20, 225)
+    C_BG_BOT = QtGui.QColor(14, 13, 12, 225)
+    C_BORDER = QtGui.QColor(176, 140, 72, 150)
+    C_GOLD = QtGui.QColor(232, 190, 96)
+    C_GOLD_DIM = QtGui.QColor(150, 122, 70)
+    C_TEXT = QtGui.QColor(238, 232, 220)
+    C_MUTED = QtGui.QColor(160, 150, 136)
+    C_GREEN = QtGui.QColor(96, 214, 120)
+    C_RED = QtGui.QColor(206, 62, 54)
+    C_ORANGE = QtGui.QColor(232, 142, 48)
+    C_TRACK = QtGui.QColor(40, 36, 32)
+
+    def F(size, bold=False):
+        f = QtGui.QFont("Sans", size, QtGui.QFont.Weight.Bold if bold else QtGui.QFont.Weight.Normal)
+        f.setHintingPreference(QtGui.QFont.HintingPreference.PreferNoHinting)
+        return f
+
+    # ---- Pictogrammes dessinés (aucune image externe) ---------------------
+    def icon_hourglass(p, cx, cy, s, col):
+        p.save()
+        pen = QtGui.QPen(col, max(1.2, s * 0.09))
+        pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+        p.setPen(pen)
+        h, w = s * 0.5, s * 0.34
+        p.drawLine(QtCore.QPointF(cx - w - 1, cy - h), QtCore.QPointF(cx + w + 1, cy - h))
+        p.drawLine(QtCore.QPointF(cx - w - 1, cy + h), QtCore.QPointF(cx + w + 1, cy + h))
+        path = QtGui.QPainterPath()
+        path.moveTo(cx - w, cy - h); path.lineTo(cx + w, cy - h)
+        path.lineTo(cx + 1, cy); path.lineTo(cx + w, cy + h)
+        path.lineTo(cx - w, cy + h); path.lineTo(cx - 1, cy); path.closeSubpath()
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        p.drawPath(path)
+        sand = QtGui.QPainterPath()
+        sand.moveTo(cx - w * 0.6, cy + h); sand.lineTo(cx, cy + h * 0.35); sand.lineTo(cx + w * 0.6, cy + h)
+        sand.closeSubpath()
+        p.setPen(Qt.PenStyle.NoPen); p.setBrush(col); p.drawPath(sand)
+        p.restore()
+
+    def icon_reticle(p, cx, cy, s, col):
+        p.save()
+        p.setPen(QtGui.QPen(col, max(1.2, s * 0.1)))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        r = s * 0.36
+        p.drawEllipse(QtCore.QPointF(cx, cy), r, r)
+        for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            p.drawLine(QtCore.QPointF(cx + dx * r * 0.45, cy + dy * r * 0.45),
+                       QtCore.QPointF(cx + dx * r * 1.45, cy + dy * r * 1.45))
+        p.setPen(Qt.PenStyle.NoPen); p.setBrush(col)
+        p.drawEllipse(QtCore.QPointF(cx, cy), s * 0.08, s * 0.08)
+        p.restore()
+
+    def icon_net(p, cx, cy, s, col):
+        """Filet de capture : dôme quadrillé."""
+        p.save()
+        p.setPen(QtGui.QPen(col, max(1.1, s * 0.08)))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        r = s * 0.42
+        rect = QtCore.QRectF(cx - r, cy - r * 0.8, 2 * r, 2 * r)
+        dome = QtGui.QPainterPath()
+        dome.moveTo(cx - r, cy + r * 0.2)
+        dome.arcTo(rect, 180, -180)
+        dome.closeSubpath()
+        p.drawPath(dome)
+        p.setClipPath(dome)
+        for i in range(-3, 4):
+            x = cx + i * r * 0.42
+            p.drawLine(QtCore.QPointF(x - r, cy - r), QtCore.QPointF(x + r, cy + r))
+            p.drawLine(QtCore.QPointF(x + r, cy - r), QtCore.QPointF(x - r, cy + r))
+        p.setClipping(False)
+        p.drawLine(QtCore.QPointF(cx - r * 1.15, cy + r * 0.2), QtCore.QPointF(cx + r * 1.15, cy + r * 0.2))
+        p.restore()
+
+    def icon_skull(p, cx, cy, s, col):
+        p.save()
+        p.setPen(Qt.PenStyle.NoPen); p.setBrush(col)
+        r = s * 0.36
+        p.drawEllipse(QtCore.QPointF(cx, cy - s * 0.06), r, r * 0.9)
+        p.drawRoundedRect(QtCore.QRectF(cx - r * 0.6, cy + r * 0.5, r * 1.2, r * 0.6), 2, 2)
+        p.setBrush(QtGui.QColor(20, 18, 16))
+        p.drawEllipse(QtCore.QPointF(cx - r * 0.38, cy - s * 0.04), r * 0.24, r * 0.26)
+        p.drawEllipse(QtCore.QPointF(cx + r * 0.38, cy - s * 0.04), r * 0.24, r * 0.26)
+        p.restore()
+
+    def icon_shield_x(p, cx, cy, s, col):
+        """Bouclier barré : non capturable."""
+        p.save()
+        p.setPen(QtGui.QPen(col, max(1.1, s * 0.08)))
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        r = s * 0.38
+        path = QtGui.QPainterPath()
+        path.moveTo(cx, cy - r); path.lineTo(cx + r, cy - r * 0.6)
+        path.quadTo(cx + r, cy + r * 0.5, cx, cy + r * 1.05)
+        path.quadTo(cx - r, cy + r * 0.5, cx - r, cy - r * 0.6); path.closeSubpath()
+        p.drawPath(path)
+        p.drawLine(QtCore.QPointF(cx - r * 0.4, cy - r * 0.3), QtCore.QPointF(cx + r * 0.4, cy + r * 0.5))
+        p.drawLine(QtCore.QPointF(cx + r * 0.4, cy - r * 0.3), QtCore.QPointF(cx - r * 0.4, cy + r * 0.5))
+        p.restore()
+
+    # ---- Éléments (faiblesses) -------------------------------------------
+    ELEM = {
+        "fire": ("Feu", QtGui.QColor(242, 104, 52)),
+        "water": ("Eau", QtGui.QColor(70, 150, 240)),
+        "thunder": ("Foudre", QtGui.QColor(246, 210, 60)),
+        "ice": ("Glace", QtGui.QColor(140, 220, 245)),
+        "dragon": ("Dragon", QtGui.QColor(196, 70, 160)),
+    }
+
+    def icon_element(p, el, cx, cy, s):
+        col = ELEM[el][1]
+        p.save()
+        p.setPen(Qt.PenStyle.NoPen); p.setBrush(col)
+        r = s / 2
+        if el == "fire":
+            path = QtGui.QPainterPath()
+            path.moveTo(cx, cy - r)
+            path.cubicTo(cx + r * 0.2, cy - r * 0.3, cx + r, cy - r * 0.1, cx + r * 0.75, cy + r * 0.45)
+            path.cubicTo(cx + r * 0.55, cy + r, cx - r * 0.55, cy + r, cx - r * 0.75, cy + r * 0.45)
+            path.cubicTo(cx - r * 0.95, cy, cx - r * 0.3, cy - r * 0.2, cx, cy - r)
+            p.drawPath(path)
+            p.setBrush(QtGui.QColor(255, 220, 120))
+            p.drawEllipse(QtCore.QPointF(cx, cy + r * 0.45), r * 0.3, r * 0.38)
+        elif el == "water":
+            path = QtGui.QPainterPath()
+            path.moveTo(cx, cy - r)
+            path.cubicTo(cx + r * 0.3, cy - r * 0.3, cx + r * 0.8, cy, cx + r * 0.8, cy + r * 0.35)
+            path.arcTo(QtCore.QRectF(cx - r * 0.8, cy - r * 0.25, r * 1.6, r * 1.25), 0, -180)
+            path.cubicTo(cx - r * 0.8, cy, cx - r * 0.3, cy - r * 0.3, cx, cy - r)
+            p.drawPath(path)
+        elif el == "thunder":
+            pts = [(0.25, -1), (-0.55, 0.12), (-0.02, 0.12), (-0.3, 1), (0.6, -0.2), (0.05, -0.2), (0.4, -1)]
+            p.drawPolygon(QtGui.QPolygonF([QtCore.QPointF(cx + x * r, cy + y * r) for x, y in pts]))
+        elif el == "ice":
+            pen = QtGui.QPen(col, max(1.3, s * 0.12)); pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            p.setPen(pen)
+            for k in range(3):
+                a = math.pi / 3 * k
+                dx, dy = math.cos(a) * r, math.sin(a) * r
+                p.drawLine(QtCore.QPointF(cx - dx, cy - dy), QtCore.QPointF(cx + dx, cy + dy))
+        elif el == "dragon":  # trois griffures
+            pen = QtGui.QPen(col, max(1.4, s * 0.14)); pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            p.setPen(pen); p.setBrush(Qt.BrushStyle.NoBrush)
+            for i in (-1, 0, 1):
+                path = QtGui.QPainterPath()
+                path.moveTo(cx + i * r * 0.45 - r * 0.25, cy - r * 0.9)
+                path.quadTo(cx + i * r * 0.45 + r * 0.35, cy, cx + i * r * 0.45 - r * 0.1, cy + r * 0.9)
+                p.drawPath(path)
+        p.restore()
+
+    def draw_star(p, cx, cy, r, filled):
+        pts = []
+        for i in range(10):
+            a = -math.pi / 2 + i * math.pi / 5
+            rr = r if i % 2 == 0 else r * 0.45
+            pts.append(QtCore.QPointF(cx + math.cos(a) * rr, cy + math.sin(a) * rr))
+        p.setPen(QtGui.QPen(C_GOLD if filled else QtGui.QColor(110, 96, 70), 0.8))
+        p.setBrush(C_GOLD if filled else Qt.BrushStyle.NoBrush)
+        p.drawPolygon(QtGui.QPolygonF(pts))
+
+    def draw_weaknesses(p, x, cy, weak):
+        """« Faible : [icône] Dragon ★★★  [icône] Foudre ★★☆ »"""
+        p.save()
+        p.setFont(F(8, True)); p.setPen(C_MUTED)
+        fm = QtGui.QFontMetricsF(p.font())
+        if not weak:
+            p.drawText(QtCore.QPointF(x, cy + 4), "Pas de faiblesse élémentaire marquée")
+            p.restore(); return
+        lbl = "FAIBLE"
+        p.drawText(QtCore.QPointF(x, cy + 4), lbl)
+        x += fm.horizontalAdvance(lbl) + 9
+        for el, stars in weak:
+            name, col = ELEM[el]
+            icon_element(p, el, x + 6, cy, 12)
+            x += 15
+            p.setPen(col); p.setFont(F(8, True))
+            p.drawText(QtCore.QPointF(x, cy + 4), name)
+            x += QtGui.QFontMetricsF(p.font()).horizontalAdvance(name) + 5
+            for i in range(3):
+                draw_star(p, x + 5, cy, 4.6, i < stars)
+                x += 10.5
+            x += 12
+        p.restore()
+
+    def emblem(p, cx, cy, r, mon, ring):
+        """Médaillon du monstre : initiales sur fond dégradé."""
+        p.save()
+        g = QtGui.QRadialGradient(cx - r * 0.3, cy - r * 0.4, r * 1.4)
+        base = C_GREEN if mon["capturable"] else (C_MUTED if mon["dead"] else bar_color(mon))
+        g.setColorAt(0, base.lighter(135)); g.setColorAt(1, base.darker(260))
+        p.setPen(QtGui.QPen(ring, 2))
+        p.setBrush(g)
+        p.drawEllipse(QtCore.QPointF(cx, cy), r, r)
+        words = [w for w in mon["name"].replace("-", " ").split() if w]
+        ini = (words[0][:2] if len(words) == 1 else words[0][0] + words[1][0]) if words else "?"
+        p.setFont(F(int(r * 0.62), True))
+        p.setPen(QtGui.QColor(255, 250, 240))
+        p.drawText(QtCore.QRectF(cx - r, cy - r, 2 * r, 2 * r), Qt.AlignmentFlag.AlignCenter, ini.capitalize())
+        p.restore()
+
+    def bar_color(mon):
+        if mon["capturable"]:
+            return C_GREEN
+        if mon["ratio"] > 0.5:
+            return C_RED
+        return C_ORANGE
+
+    def draw_bar(p, rect, mon, text=None, ticks=True):
+        p.save()
+        rad = rect.height() / 2
+        p.setPen(QtGui.QPen(QtGui.QColor(0, 0, 0, 160), 1))
+        p.setBrush(C_TRACK)
+        p.drawRoundedRect(rect, rad, rad)
+        if mon["ratio"] > 0:
+            fill = QtCore.QRectF(rect.x(), rect.y(), max(rect.height(), rect.width() * mon["ratio"]), rect.height())
+            col = bar_color(mon)
+            g = QtGui.QLinearGradient(fill.topLeft(), fill.bottomLeft())
+            g.setColorAt(0, col.lighter(150)); g.setColorAt(0.45, col); g.setColorAt(1, col.darker(170))
+            p.setPen(Qt.PenStyle.NoPen); p.setBrush(g)
+            p.drawRoundedRect(fill, rad, rad)
+            gloss = QtCore.QRectF(fill.x() + 2, fill.y() + 1, fill.width() - 4, fill.height() * 0.35)
+            p.setBrush(QtGui.QColor(255, 255, 255, 45)); p.drawRoundedRect(gloss, rad / 2, rad / 2)
+        if ticks:  # graduations tous les 10 %
+            p.setPen(QtGui.QPen(QtGui.QColor(0, 0, 0, 70), 1))
+            for i in range(1, 10):
+                x = rect.x() + rect.width() * i / 10
+                p.drawLine(QtCore.QPointF(x, rect.top() + 2), QtCore.QPointF(x, rect.bottom() - 2))
+        if mon["can_be_captured"] and not mon["dead"]:  # repère de capture
+            x = rect.x() + rect.width() * mon["capture_threshold"]
+            p.setPen(QtGui.QPen(QtGui.QColor(255, 245, 220, 230), 2))
+            p.drawLine(QtCore.QPointF(x, rect.top() - 1), QtCore.QPointF(x, rect.bottom() + 1))
+            tri = QtGui.QPolygonF([QtCore.QPointF(x - 4, rect.top() - 5), QtCore.QPointF(x + 4, rect.top() - 5),
+                                   QtCore.QPointF(x, rect.top() - 1)])
+            p.setPen(Qt.PenStyle.NoPen); p.setBrush(QtGui.QColor(255, 245, 220, 230)); p.drawPolygon(tri)
+        if text:
+            p.setFont(F(8, True))
+            p.setPen(QtGui.QColor(0, 0, 0, 170))
+            p.drawText(rect.translated(1, 1), Qt.AlignmentFlag.AlignCenter, text)
+            p.setPen(C_TEXT)
+            p.drawText(rect, Qt.AlignmentFlag.AlignCenter, text)
+        p.restore()
+
+    def pill(p, right, cy, text, col, icon, glow=0.0):
+        """Badge de statut aligné à droite ; renvoie sa largeur."""
+        p.save()
+        p.setFont(F(8, True))
+        tw = QtGui.QFontMetricsF(p.font()).horizontalAdvance(text)
+        w, h = tw + 30, 18
+        rect = QtCore.QRectF(right - w, cy - h / 2, w, h)
+        if glow > 0:
+            gc = QtGui.QColor(col); gc.setAlpha(int(90 * glow))
+            p.setPen(Qt.PenStyle.NoPen); p.setBrush(gc)
+            p.drawRoundedRect(rect.adjusted(-3, -3, 3, 3), h / 2 + 3, h / 2 + 3)
+        bg = QtGui.QColor(col); bg.setAlpha(40)
+        p.setPen(QtGui.QPen(col, 1)); p.setBrush(bg)
+        p.drawRoundedRect(rect, h / 2, h / 2)
+        icon(p, rect.x() + 11, cy, 12, col)
+        p.setPen(col)
+        p.drawText(QtCore.QRectF(rect.x() + 20, rect.y(), tw + 4, h), Qt.AlignmentFlag.AlignVCenter, text)
+        p.restore()
+
+    def status_of(mon):
+        if mon["dead"]:
+            return "MORT / CAPTURÉ", C_MUTED, icon_skull
+        if mon["capturable"]:
+            return "CAPTURABLE", C_GREEN, icon_net
+        if mon["can_be_captured"]:
+            return f"CAPTURE ≤ {int(mon['capture_threshold'] * 100)} %", C_GOLD_DIM, icon_net
+        return "NON CAPTURABLE", C_MUTED, icon_shield_x
 
     class Overlay(QtWidgets.QWidget):
         def __init__(self):
@@ -570,13 +842,19 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             self.move(pos if isinstance(pos, QtCore.QPoint) else QtCore.QPoint(40, 120))
             mode = forced_mode or self.settings.value("mode", "cible")
             self.mode = mode if mode in MODES else "cible"
-            self.resize(int(360 * scale), int(80 * scale))
+            self.resize(int(W * scale), int(90 * scale))
             self.timer = QtCore.QTimer(self)
             self.timer.timeout.connect(self.refresh)
             self.timer.start(int(interval * 1000))
+            self.anim = QtCore.QTimer(self)  # animation de la lueur « capturable »
+            self.anim.timeout.connect(self._animate)
+            self.anim.start(50)
             self.refresh()
 
-        # Quels monstres afficher, et en grand ou en compact
+        def _animate(self):
+            if self.snap and any(x["capturable"] for x in self.snap["monsters"]):
+                self.update()
+
         def layout_rows(self) -> list[tuple[dict, bool]]:
             mons = self.snap["monsters"] if self.snap else []
             has_target = any(x["target"] for x in mons)
@@ -584,18 +862,17 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
                 return [(x, True) for x in mons]
             if self.mode == "cible_seule":
                 return [(x, True) for x in mons if x["target"]]
-            return [(x, x["target"]) for x in mons]  # "cible" : les autres en compact
+            return [(x, x["target"]) for x in mons]
 
         def refresh(self):
             self.snap = conn.tick()
             rows = self.layout_rows()
-            body = sum(FULL_H if full else COMPACT_H for _, full in rows) or FULL_H
-            h = int((44 + body) * scale)
+            body = sum(FULL_H if full else COMPACT_H for _, full in rows) or 40
+            h = int((HEADER_H + body + PAD) * scale)
             if h != self.height():
                 self.resize(self.width(), h)
             self.update()
 
-        # Souris : gauche = déplacer, milieu = changer de mode, droit = quitter
         def mousePressEvent(self, e):
             if e.button() == Qt.MouseButton.LeftButton:
                 self._drag = e.globalPosition().toPoint() - self.pos()
@@ -616,109 +893,101 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
                 self.settings.setValue("pos", self.pos())
             self._drag = None
 
-        def status_of(self, mon):
-            grey = QtGui.QColor(150, 155, 165)
-            if mon["dead"]:
-                return "mort / capturé", grey
-            if mon["capturable"]:
-                return "CAPTURABLE", QtGui.QColor(90, 220, 120)
-            if mon["can_be_captured"]:
-                return f"capture ≤ {int(mon['capture_threshold'] * 100)} %", grey
-            return "non capturable", grey
-
-        def bar_color(self, mon):
-            if mon["capturable"]:
-                return QtGui.QColor(70, 190, 100)
-            if mon["ratio"] > 0.5:
-                return QtGui.QColor(200, 70, 70)
-            return QtGui.QColor(225, 140, 50)
-
-        def draw_bar(self, p, rect, mon, text=None):
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QtGui.QColor(50, 52, 60))
-            p.drawRoundedRect(rect, 4, 4)
-            p.setBrush(self.bar_color(mon))
-            p.drawRoundedRect(QtCore.QRectF(rect.x(), rect.y(), rect.width() * mon["ratio"], rect.height()), 4, 4)
-            if mon["can_be_captured"]:
-                x = rect.x() + rect.width() * mon["capture_threshold"]
-                p.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, 200), 2))
-                p.drawLine(QtCore.QPointF(x, rect.top() - 2), QtCore.QPointF(x, rect.bottom() + 2))
-            if text:
-                p.setFont(QtGui.QFont("Sans", 8, QtGui.QFont.Weight.Bold))
-                p.setPen(QtGui.QColor(235, 235, 240))
-                p.drawText(rect, Qt.AlignmentFlag.AlignCenter, text)
-
         def paintEvent(self, _):
             p = QtGui.QPainter(self)
             p.setRenderHint(QtGui.QPainter.RenderHint.Antialiasing)
+            p.setRenderHint(QtGui.QPainter.RenderHint.TextAntialiasing)
             p.scale(scale, scale)
-            w = self.width() / scale
-            p.setPen(Qt.PenStyle.NoPen)
-            p.setBrush(QtGui.QColor(15, 17, 22, 190))
-            p.drawRoundedRect(QtCore.QRectF(0, 0, w, self.height() / scale), 10, 10)
+            w, h = self.width() / scale, self.height() / scale
+            glow = 0.5 + 0.5 * math.sin(time.monotonic() * 4)
 
-            font = QtGui.QFont("Sans", 10)
-            small = QtGui.QFont("Sans", 9)
-            bold = QtGui.QFont("Sans", 10, QtGui.QFont.Weight.Bold)
-            big = QtGui.QFont("Sans", 13, QtGui.QFont.Weight.Bold)
-            white = QtGui.QColor(235, 235, 240)
-            grey = QtGui.QColor(150, 155, 165)
-            gold = QtGui.QColor(240, 195, 80)
+            # Fond : dégradé + double liseré doré
+            outer = QtCore.QRectF(1, 1, w - 2, h - 2)
+            g = QtGui.QLinearGradient(0, 0, 0, h)
+            g.setColorAt(0, C_BG_TOP); g.setColorAt(1, C_BG_BOT)
+            p.setPen(QtGui.QPen(C_BORDER, 1.5)); p.setBrush(g)
+            p.drawRoundedRect(outer, 12, 12)
+            p.setPen(QtGui.QPen(QtGui.QColor(176, 140, 72, 50), 1)); p.setBrush(Qt.BrushStyle.NoBrush)
+            p.drawRoundedRect(outer.adjusted(3, 3, -3, -3), 9, 9)
 
+            # En-tête : sablier + chrono + titre
             snap = self.snap
-            # En-tête : chrono (+ mode, juste après un changement)
-            p.setFont(big)
-            p.setPen(white)
             elapsed = snap["elapsed"] if snap else None
-            p.drawText(QtCore.QRectF(12, 6, w - 24, 26),
-                       Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft,
-                       f"⏱ {fmt_time(elapsed)}")
-            if time.monotonic() < self._mode_msg_until:
-                p.setFont(small)
-                p.setPen(gold)
-                p.drawText(QtCore.QRectF(12, 6, w - 24, 26),
-                           Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight,
-                           f"Mode : {MODE_LABEL[self.mode]}")
-            p.setFont(font)
-            p.setPen(grey)
+            icon_hourglass(p, 22, 24, 20, C_GOLD)
+            p.setFont(F(15, True)); p.setPen(C_GOLD)
+            p.drawText(QtCore.QRectF(38, 8, 150, 32), Qt.AlignmentFlag.AlignVCenter, fmt_time(elapsed))
+            p.setFont(F(7, True)); p.setPen(C_GOLD_DIM)
+            label = f"MODE : {MODE_LABEL[self.mode].upper()}" if time.monotonic() < self._mode_msg_until \
+                else "MHW TRACKER"
+            p.drawText(QtCore.QRectF(12, 8, w - 26, 32),
+                       Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, label)
+            # séparateur
+            sep = QtGui.QLinearGradient(12, 0, w - 12, 0)
+            sep.setColorAt(0, QtGui.QColor(176, 140, 72, 0)); sep.setColorAt(0.5, QtGui.QColor(176, 140, 72, 160))
+            sep.setColorAt(1, QtGui.QColor(176, 140, 72, 0))
+            p.setPen(QtGui.QPen(QtGui.QBrush(sep), 1))
+            p.drawLine(QtCore.QPointF(12, HEADER_H - 6), QtCore.QPointF(w - 12, HEADER_H - 6))
+
+            p.setFont(F(9)); p.setPen(C_MUTED)
             if not snap:
-                p.drawText(QtCore.QRectF(12, 38, w - 24, 40), Qt.TextFlag.TextWordWrap, conn.status)
+                p.drawText(QtCore.QRectF(14, HEADER_H, w - 28, 36), Qt.TextFlag.TextWordWrap, conn.status)
                 return
             rows = self.layout_rows()
             if not rows:
-                p.drawText(QtCore.QRectF(12, 40, w - 24, 30), Qt.AlignmentFlag.AlignLeft, "Aucun grand monstre")
+                p.drawText(QtCore.QRectF(14, HEADER_H, w - 28, 32), Qt.AlignmentFlag.AlignVCenter,
+                           "Aucun grand monstre dans la zone")
                 return
 
-            y = 40
+            y = HEADER_H
             for mon, full in rows:
-                status, col = self.status_of(mon)
+                text, col, icon = status_of(mon)
                 if full:
+                    card = QtCore.QRectF(8, y + 2, w - 16, FULL_H - 6)
                     if mon["target"]:
-                        p.setPen(QtGui.QPen(gold, 1.5))
-                        p.setBrush(QtGui.QColor(240, 195, 80, 28))
-                        p.drawRoundedRect(QtCore.QRectF(5, y - 4, w - 10, FULL_H - 4), 7, 7)
-                    p.setFont(bold)
-                    p.setPen(gold if mon["target"] else white)
-                    name = ("◎ " if mon["target"] else "") + mon["name"]
-                    p.drawText(QtCore.QRectF(12, y, w - 24, 18), Qt.AlignmentFlag.AlignLeft, name)
-                    p.setFont(bold if mon["capturable"] else font)
-                    p.setPen(col)
-                    p.drawText(QtCore.QRectF(12, y, w - 24, 18), Qt.AlignmentFlag.AlignRight, status)
-                    self.draw_bar(p, QtCore.QRectF(12, y + 21, w - 24, 14), mon,
-                                  f"{mon['hp']:.0f} / {mon['max_hp']:.0f}  ({mon['ratio'] * 100:.0f} %)")
+                        tg = QtGui.QLinearGradient(card.topLeft(), card.topRight())
+                        tg.setColorAt(0, QtGui.QColor(232, 190, 96, 46)); tg.setColorAt(1, QtGui.QColor(232, 190, 96, 8))
+                        p.setPen(QtGui.QPen(C_GOLD, 1.3)); p.setBrush(tg)
+                    else:
+                        p.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, 18), 1))
+                        p.setBrush(QtGui.QColor(255, 255, 255, 8))
+                    p.drawRoundedRect(card, 8, 8)
+                    if mon["capturable"]:
+                        gc = QtGui.QColor(C_GREEN); gc.setAlpha(int(40 + 90 * glow))
+                        p.setPen(QtGui.QPen(gc, 2)); p.setBrush(Qt.BrushStyle.NoBrush)
+                        p.drawRoundedRect(card.adjusted(-1, -1, 1, 1), 9, 9)
+
+                    ring = C_GOLD if mon["target"] else (C_GREEN if mon["capturable"] else QtGui.QColor(90, 80, 66))
+                    emblem(p, card.x() + 26, card.center().y(), 18, mon, ring)
+                    x0 = card.x() + 52
+                    name_rect = QtCore.QRectF(x0, card.y() + 7, w - x0 - 12, 18)
+                    if mon["target"]:
+                        icon_reticle(p, x0 + 7, name_rect.center().y(), 13, C_GOLD)
+                        name_rect.adjust(18, 0, 0, 0)
+                    p.setFont(F(10, True)); p.setPen(C_GOLD if mon["target"] else C_TEXT)
+                    p.drawText(name_rect, Qt.AlignmentFlag.AlignVCenter, mon["name"])
+                    pill(p, card.right() - 8, name_rect.center().y(), text, col, icon,
+                         glow if mon["capturable"] else 0.0)
+                    draw_weaknesses(p, x0, card.y() + 62, mon.get("weak", []))
+                    draw_bar(p, QtCore.QRectF(x0, card.y() + 33, card.right() - 10 - x0, 16), mon,
+                             f"{mon['hp']:,.0f} / {mon['max_hp']:,.0f}   {mon['ratio'] * 100:.0f} %".replace(",", " "))
                     y += FULL_H
                 else:
-                    # Ligne compacte : nom, petite barre, %
-                    p.setFont(small)
-                    p.setPen(grey)
-                    p.drawText(QtCore.QRectF(12, y, 110, 16),
-                               Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, mon["name"])
-                    self.draw_bar(p, QtCore.QRectF(124, y + 4, w - 124 - 92, 8), mon)
-                    label = "CAPTURABLE" if mon["capturable"] else f"{mon['ratio'] * 100:.0f} %"
-                    p.setPen(col if mon["capturable"] else grey)
-                    p.drawText(QtCore.QRectF(w - 88, y, 76, 16),
-                               Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, label)
+                    cy = y + COMPACT_H / 2
+                    ring = C_GREEN if mon["capturable"] else QtGui.QColor(90, 80, 66)
+                    emblem(p, 24, cy, 10, mon, ring)
+                    p.setFont(F(9)); p.setPen(C_MUTED)
+                    p.drawText(QtCore.QRectF(40, y, 100, COMPACT_H), Qt.AlignmentFlag.AlignVCenter, mon["name"])
+                    draw_bar(p, QtCore.QRectF(142, cy - 4, w - 142 - 70, 8), mon, ticks=False)
+                    if mon["capturable"]:
+                        icon_net(p, w - 58, cy, 12, C_GREEN)
+                    elif mon["dead"]:
+                        icon_skull(p, w - 58, cy, 12, C_MUTED)
+                    p.setFont(F(9, True)); p.setPen(C_GREEN if mon["capturable"] else C_MUTED)
+                    p.drawText(QtCore.QRectF(w - 50, y, 36, COMPACT_H),
+                               Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight,
+                               f"{mon['ratio'] * 100:.0f} %")
                     y += COMPACT_H
+
 
     app = QtWidgets.QApplication(sys.argv)
     win = Overlay()

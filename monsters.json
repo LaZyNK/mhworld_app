@@ -1,290 +1,980 @@
 {
  "0": {
   "name": "Anjanath",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "1": {
   "name": "Rathalos",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "dragon",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "4": {
   "name": "Zorah Magdaros",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "dragon",
+    3
+   ]
+  ]
  },
  "7": {
   "name": "Grand Jagras",
-  "capture": 30
+  "capture": 30,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "9": {
   "name": "Rathian",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "dragon",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "10": {
   "name": "Rathian Sakura",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "dragon",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "11": {
   "name": "Rathalos Azur",
-  "capture": 15
+  "capture": 15,
+  "weak": [
+   [
+    "dragon",
+    3
+   ],
+   [
+    "ice",
+    2
+   ]
+  ]
  },
  "12": {
   "name": "Diablos",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "13": {
   "name": "Diablos Noire",
-  "capture": 15
+  "capture": 15,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "14": {
   "name": "Kirin",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "15": {
   "name": "Behemoth",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "dragon",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "16": {
   "name": "Kushala Daora",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "dragon",
+    2
+   ]
+  ]
  },
  "17": {
   "name": "Lunastra",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "dragon",
+    2
+   ]
+  ]
  },
  "18": {
   "name": "Teostra",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "ice",
+    3
+   ]
+  ]
  },
  "19": {
   "name": "Lavasioth",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "20": {
   "name": "Deviljho",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "dragon",
+    3
+   ]
+  ]
  },
  "21": {
   "name": "Barroth",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "ice",
+    2
+   ]
+  ]
  },
  "22": {
   "name": "Uragaan",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "ice",
+    2
+   ]
+  ]
  },
  "23": {
   "name": "Leshen",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "24": {
   "name": "Pukei-Pukei",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "fire",
+    2
+   ]
+  ]
  },
  "25": {
   "name": "Nergigante",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "dragon",
+    2
+   ]
+  ]
  },
  "26": {
   "name": "Xeno'jiiva",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "fire",
+    2
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "27": {
   "name": "Kulu-Ya-Ku",
-  "capture": 30
+  "capture": 30,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "fire",
+    2
+   ]
+  ]
  },
  "28": {
   "name": "Tzitzi-Ya-Ku",
-  "capture": 30
+  "capture": 30,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "ice",
+    3
+   ]
+  ]
  },
  "29": {
   "name": "Jyuratodus",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "thunder",
+    3
+   ]
+  ]
  },
  "30": {
   "name": "Tobi-Kadachi",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "fire",
+    2
+   ]
+  ]
  },
  "31": {
   "name": "Paolumu",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "32": {
   "name": "Legiana",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "fire",
+    2
+   ]
+  ]
  },
  "33": {
   "name": "Grand Girros",
-  "capture": 30
+  "capture": 30,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "fire",
+    2
+   ]
+  ]
  },
  "34": {
   "name": "Odogaron",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "35": {
   "name": "Radobaan",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "dragon",
+    3
+   ],
+   [
+    "ice",
+    2
+   ]
+  ]
  },
  "36": {
   "name": "Vaal Hazak",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "dragon",
+    3
+   ]
+  ]
  },
  "37": {
   "name": "Dodogama",
-  "capture": 30
+  "capture": 30,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "38": {
   "name": "Kulve Taroth",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "39": {
   "name": "Bazelgeuse",
-  "capture": 30
+  "capture": 30,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "ice",
+    2
+   ]
+  ]
  },
  "51": {
   "name": "Vieux Leshen",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "61": {
   "name": "Tigrex",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "dragon",
+    2
+   ]
+  ]
  },
  "62": {
   "name": "Nargacuga",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "fire",
+    2
+   ]
+  ]
  },
  "63": {
   "name": "Barioth",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "64": {
   "name": "Deviljho Carnage",
-  "capture": 10
+  "capture": 10,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "dragon",
+    3
+   ]
+  ]
  },
  "65": {
   "name": "Brachydios",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "66": {
   "name": "Glavenus",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "ice",
+    2
+   ]
+  ]
  },
  "67": {
   "name": "Glavenus Acide",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "68": {
   "name": "Anjanath Tonnerre",
-  "capture": 15
+  "capture": 15,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "fire",
+    2
+   ]
+  ]
  },
  "69": {
   "name": "Pukei-Pukei Corail",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "70": {
   "name": "Nergigante Chaos",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "dragon",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "71": {
   "name": "Tobi-Kadachi Vipère",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "ice",
+    2
+   ]
+  ]
  },
  "72": {
   "name": "Paolumu Belladone",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "fire",
+    2
+   ]
+  ]
  },
  "73": {
   "name": "Legiana Blizzard",
-  "capture": 15
+  "capture": 15,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "74": {
   "name": "Odogaron Désastre",
-  "capture": 15
+  "capture": 15,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "fire",
+    2
+   ]
+  ]
  },
  "75": {
   "name": "Vaal Hazak Fléau",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "fire",
+    2
+   ],
+   [
+    "dragon",
+    2
+   ]
+  ]
  },
  "76": {
   "name": "Bazelgeuse Vulcan",
-  "capture": 10
+  "capture": 10,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "77": {
   "name": "Beotodus",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "78": {
   "name": "Banbaro",
-  "capture": 25
+  "capture": 25,
+  "weak": [
+   [
+    "dragon",
+    3
+   ],
+   [
+    "fire",
+    2
+   ]
+  ]
  },
  "79": {
   "name": "Velkhana",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "80": {
   "name": "Namielle",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "dragon",
+    2
+   ]
+  ]
  },
  "81": {
   "name": "Shara Ishvalda",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "87": {
   "name": "Alatreon",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "88": {
   "name": "Rathian d'or",
-  "capture": 10
+  "capture": 10,
+  "weak": [
+   [
+    "thunder",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "89": {
   "name": "Rathalos d'argent",
-  "capture": 10
+  "capture": 10,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "90": {
   "name": "Yian Garuga",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "dragon",
+    2
+   ]
+  ]
  },
  "91": {
   "name": "Rajang",
-  "capture": 15
+  "capture": 15,
+  "weak": [
+   [
+    "ice",
+    3
+   ]
+  ]
  },
  "92": {
   "name": "Rajang Orage",
-  "capture": 10
+  "capture": 10,
+  "weak": [
+   [
+    "ice",
+    3
+   ]
+  ]
  },
  "93": {
   "name": "Tigrex Berserk",
-  "capture": 15
+  "capture": 15,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "94": {
   "name": "Zinogre",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "95": {
   "name": "Zinogre Stygien",
-  "capture": 20
+  "capture": 20,
+  "weak": []
  },
  "96": {
   "name": "Brachydios Tempête",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "ice",
+    3
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "97": {
   "name": "Safi'jiiva",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "fire",
+    2
+   ],
+   [
+    "water",
+    2
+   ]
+  ]
  },
  "98": {
   "name": "Mannequin d'entraînement",
-  "capture": 0
+  "capture": 0,
+  "weak": []
  },
  "99": {
   "name": "Yian Garuga Balafré",
-  "capture": 15
+  "capture": 15,
+  "weak": [
+   [
+    "water",
+    3
+   ],
+   [
+    "dragon",
+    2
+   ]
+  ]
  },
  "100": {
   "name": "Barioth Crocgivre",
-  "capture": 20
+  "capture": 20,
+  "weak": [
+   [
+    "fire",
+    3
+   ],
+   [
+    "thunder",
+    2
+   ]
+  ]
  },
  "101": {
   "name": "Fatalis",
-  "capture": 0
+  "capture": 0,
+  "weak": [
+   [
+    "dragon",
+    3
+   ],
+   [
+    "fire",
+    2
+   ]
+  ]
  }
 }

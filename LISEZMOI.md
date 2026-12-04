@@ -4,6 +4,7 @@ Affiche par-dessus le jeu :
 - les **PV des grands monstres** (barre + valeurs + %)
 - **CAPTURABLE** en vert quand le monstre passe sous son seuil de capture (le trait blanc sur la barre montre ce seuil)
 - le **temps passé en mission**
+- les **2 plus grosses faiblesses élémentaires** de chaque monstre, en étoiles (comme dans le carnet de chasse)
 
 L'outil lit seulement la mémoire du jeu : il n'injecte rien et ne modifie rien.
 Il est prévu pour la **dernière version de MHW (15.23, build 421810)**.
@@ -71,4 +72,4 @@ Le monstre ciblé est celui que tu verrouilles (lock-on). Sinon, c'est celui ép
 
 ## Crédits
 
-Adresses mémoire, structures et seuils de capture : [HunterPie](https://github.com/HunterPie/HunterPie) (Apache 2.0). Noms français des monstres : [HunterPie/Localization](https://github.com/HunterPie/Localization) (MIT).
+Adresses mémoire, structures et seuils de capture : [HunterPie](https://github.com/HunterPie/HunterPie) (Apache 2.0). Noms français des monstres : [HunterPie/Localization](https://github.com/HunterPie/Localization) (MIT). Faiblesses (étoiles) : [MHWorldData](https://github.com/gatheringhallstudios/MHWorldData) (MIT).
