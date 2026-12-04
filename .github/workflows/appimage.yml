@@ -31,6 +31,16 @@ jobs:
           set -e
           echo "--- console ($c1)"; tail -5 console.log
           echo "--- overlay ($c2)"; tail -20 overlay.log
+          if [ "$c2" != "124" ]; then
+            echo "--- diagnostic"
+            ./MHW-Tracker-x86_64.AppImage --appimage-extract >/dev/null
+            Q=$(find squashfs-root -name libqxcb.so | head -1); L=$(dirname "$(find squashfs-root -name libQt6XcbQpa.so.6 | head -1)")
+            echo "plugin: $Q"; LD_LIBRARY_PATH="$L" ldd "$Q" | grep -i "not found" || echo "plugin : aucune dépendance manquante"
+            LD_LIBRARY_PATH="$L" ldd "$L/libQt6XcbQpa.so.6" | grep -i "not found" || echo "XcbQpa : aucune dépendance manquante"
+            ls "$L" | grep -i cursor || true
+            grep -n "LD_LIBRARY_PATH" squashfs-root/AppRun.python || echo "AppRun.python ne touche pas LD_LIBRARY_PATH"
+            QT_DEBUG_PLUGINS=1 timeout 8 xvfb-run -a ./MHW-Tracker-x86_64.AppImage --sans-maj 2>&1 | grep -iE "cannot|error|not found|failed" | head -15 || true
+          fi
           grep -q "En attente" console.log
           [ "$c2" = "124" ]   # 124 = toujours en marche quand le délai a expiré : pas de plantage
 
