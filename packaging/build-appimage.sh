@@ -32,6 +32,17 @@ ls "$QTLIB" | grep -E 'xcb-|xkbcommon-x11'
 MISSING=$(LD_LIBRARY_PATH="$QTLIB" ldd "$(find "$APPDIR/opt" -name libqxcb.so | head -1)" | grep "not found" | grep -E "xcb|xkbcommon" || true)   # libEGL, libGL… : fournis par le système
 if [ -n "$MISSING" ]; then echo "Dépendances manquantes :"; echo "$MISSING"; exit 1; fi
 
+# 3b. Allègement : modules Qt et Python inutiles pour l'overlay
+QT6="$(dirname "$QTLIB")"; PYQT="$(dirname "$QT6")"
+rm -rf "$QT6/qml" "$QT6/translations" "$QT6/plugins/"{sqldrivers,multimedia,position,sensors,qmltooling,sceneparsers,renderers,geometryloaders,designer,texttospeech,canbus,webview,assetimporters,renderplugins,printsupport,qmllint,scxmldatamodel}
+for m in 3D Bluetooth Charts DataVisualization Designer Help Multimedia Nfc Pdf Positioning Qml Quick RemoteObjects Scxml Sensors SerialPort SpatialAudio Sql StateMachine Test TextToSpeech WebChannel WebSockets Xml ShaderTools Graphs Network Concurrent PrintSupport; do
+  rm -f "$QTLIB"/libQt6${m}*.so* "$PYQT"/Qt${m}*.abi3.so "$PYQT"/Qt${m}*.pyi
+done
+PYLIB=$(dirname "$(find "$APPDIR/opt" -maxdepth 4 -type d -name site-packages | head -1)")
+rm -rf "$PYLIB"/{test,idlelib,tkinter,turtledemo,ensurepip,lib2to3} "$APPDIR/usr/share/tcltk" "$APPDIR"/opt/tcl* "$APPDIR"/opt/tk* 2>/dev/null || true
+find "$APPDIR/opt" -name '__pycache__' -type d -prune -exec rm -rf {} +
+du -sh "$APPDIR"
+
 # 4. L'application
 mkdir -p "$APPDIR/opt/mhw-tracker"
 cp "$ROOT/mhw_tracker.py" "$ROOT/monsters.json" "$ROOT/icon.png" "$APPDIR/opt/mhw-tracker/"

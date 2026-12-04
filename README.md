@@ -44,7 +44,24 @@ Ensuite, il suffit de **double-cliquer sur le raccourci** : l'overlay se lance s
 
 ## Linux
 
-Python 3 est déjà installé sur presque toutes les distributions. Il manque seulement **PyQt6**, qui sert à dessiner l'overlay.
+Deux façons de faire : l'**AppImage**, un seul fichier qui contient tout, ou le **script** avec le Python du système (Python 3 est déjà présent presque partout ; il manque seulement **PyQt6**).
+
+### Le plus simple : l'AppImage (rien à installer)
+Un seul fichier qui contient tout (Python et PyQt6 compris). Il marche sur Fedora, Ubuntu, Mint, Arch, openSUSE, **SteamOS**, Bazzite…
+1. Télécharge **`MHW-Tracker-x86_64.AppImage`** sur la page [Releases](https://github.com/LaZyNK/mhworld_app/releases/latest).
+2. Rends-le exécutable : clic droit › *Propriétés* › *Autoriser l'exécution*, ou en terminal :
+   ```bash
+   chmod +x MHW-Tracker-x86_64.AppImage
+   ```
+3. Double-clic pour lancer. Pour l'ajouter au menu des applications : `./MHW-Tracker-x86_64.AppImage --raccourci`.
+
+L'AppImage **se met à jour toute seule** : à chaque lancement, elle télécharge la nouvelle version si elle existe et remplace son propre fichier. Range-la donc dans un dossier où tu as les droits d'écriture, par exemple `~/Applications`.
+Il faut quand même vérifier le réglage de [l'étape 3](#3-autoriser-la-lecture-de-la-mémoire-du-jeu-selon-la-distribution), surtout sur Ubuntu, Mint et Debian.
+Sur SteamOS, l'overlay ne s'affiche qu'en **mode Bureau** (voir plus bas).
+
+> Si l'AppImage ne se lance pas avec une erreur qui parle de **FUSE**, installe `fuse` (ou `libfuse2`), ou lance-la avec `--appimage-extract-and-run`.
+
+### Ou bien : avec le Python du système
 
 ### 1. Récupérer MHW Tracker
 ```bash
@@ -134,6 +151,7 @@ python3 mhw_tracker.py --console
 
 À chaque lancement, l'overlay vérifie sur GitHub si une nouvelle version existe. Si c'est le cas, il la télécharge, remplace ses fichiers et redémarre tout seul. L'ancienne version est gardée à côté (fichiers `.bak`).
 Sans internet, il démarre simplement avec la version actuelle.
+Avec l'AppImage, c'est le fichier `.AppImage` lui-même qui est remplacé par celui de la dernière Release.
 
 ---
 
@@ -159,4 +177,4 @@ Sans internet, il démarre simplement avec la version actuelle.
 Monster Hunter est une marque de Capcom. Ce projet de fans n'est ni affilié à Capcom, ni approuvé par Capcom.
 
 ### Publier une nouvelle version (développement)
-Augmenter `VERSION` dans `mhw_tracker.py` **et** le nombre dans `version.json` (même valeur), puis pousser sur `main` : les overlays installés se mettront à jour au prochain lancement.
+Augmenter `VERSION` dans `mhw_tracker.py` **et** le nombre dans `version.json` (même valeur), puis pousser sur `main`. Les overlays installés se mettront à jour au prochain lancement. Le changement de `version.json` lance aussi GitHub Actions, qui fabrique l'AppImage, la teste et la publie dans une Release `vN`.
