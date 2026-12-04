@@ -20,14 +20,17 @@ echo "Interpréteur : $PY"
 # 2. PyQt6 dans ce Python
 "$APPDIR/AppRun" -m pip install --no-warn-script-location --no-cache-dir PyQt6
 
-# 3. Bibliothèque souvent absente des systèmes, requise par Qt (xcb)
-mkdir -p "$APPDIR/opt/extra-libs" tmpdeb
-(cd tmpdeb && apt-get download libxcb-cursor0 && dpkg -x libxcb-cursor0_*.deb x)
-cp -a tmpdeb/x/usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0* "$APPDIR/opt/extra-libs/"
-# … et à côté des bibliothèques de Qt, où Qt la cherche en priorité
+# 3. Petites bibliothèques X11 requises par Qt (xcb) et souvent absentes des systèmes
 QTLIB=$(dirname "$(find "$APPDIR/opt" -name 'libQt6XcbQpa.so.6' | head -1)")
 echo "Bibliothèques Qt : $QTLIB"
-cp -a tmpdeb/x/usr/lib/x86_64-linux-gnu/libxcb-cursor.so.0* "$QTLIB/"
+mkdir -p tmpdeb
+(cd tmpdeb && apt-get download libxcb-cursor0 libxcb-util1 libxcb-image0 libxcb-render-util0 \
+    libxcb-icccm4 libxcb-keysyms1 libxkbcommon-x11-0 && for d in *.deb; do dpkg -x "$d" x; done)
+cp -a tmpdeb/x/usr/lib/x86_64-linux-gnu/*.so.* "$QTLIB/"
+ls "$QTLIB" | grep -E 'xcb-|xkbcommon-x11'
+# Vérification : plus aucune dépendance manquante pour le module xcb de Qt
+MISSING=$(LD_LIBRARY_PATH="$QTLIB" ldd "$(find "$APPDIR/opt" -name libqxcb.so | head -1)" | grep "not found" || true)
+if [ -n "$MISSING" ]; then echo "Dépendances manquantes :"; echo "$MISSING"; exit 1; fi
 
 # 4. L'application
 mkdir -p "$APPDIR/opt/mhw-tracker"
@@ -39,7 +42,6 @@ cat > "$APPDIR/AppRun" <<'RUN'
 #!/bin/bash
 HERE="$(dirname "$(readlink -f "$0")")"
 export APPDIR="${APPDIR:-$HERE}"
-export LD_LIBRARY_PATH="$HERE/opt/extra-libs${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 export PYTHONNOUSERSITE=1
 exec "$HERE/AppRun.python" "$HERE/opt/mhw-tracker/mhw_tracker.py" "$@"
 RUN
