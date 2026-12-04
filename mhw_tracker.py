@@ -28,6 +28,67 @@ from pathlib import Path
 HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 
 # ---------------------------------------------------------------------------
+# Version et mise à jour automatique
+# ---------------------------------------------------------------------------
+VERSION = 3
+UPDATE_BASE = "https://raw.githubusercontent.com/LaZyNK/mhworld_app/main/"
+UPDATE_FILES = ["mhw_tracker.py", "monsters.json", "LISEZMOI.md", "lancer.sh", "lancer.bat"]
+
+
+def check_for_update(quiet=False) -> bool:
+    """Télécharge la nouvelle version depuis GitHub si elle existe.
+    Renvoie True si des fichiers ont été remplacés (il faut alors redémarrer)."""
+    if getattr(sys, "frozen", False):
+        return False  # version .exe : pas de mise à jour des fichiers
+    import urllib.request
+
+    def get(name: str) -> bytes:
+        req = urllib.request.Request(UPDATE_BASE + name + f"?t={int(time.time())}",
+                                     headers={"User-Agent": "mhw-tracker", "Cache-Control": "no-cache"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.read()
+
+    try:
+        remote = json.loads(get("version.json"))
+        remote_version = int(remote.get("version", 0))
+    except Exception as e:
+        if not quiet:
+            print(f"Vérification des mises à jour impossible ({e}) : on continue.")
+        return False
+    if remote_version <= VERSION:
+        if not quiet:
+            print(f"MHW Tracker v{VERSION} : à jour.")
+        return False
+
+    print(f"Mise à jour v{VERSION} → v{remote_version}…")
+    try:
+        files = {name: get(name) for name in UPDATE_FILES}
+        compile(files["mhw_tracker.py"], "mhw_tracker.py", "exec")  # le nouveau code doit être valide
+        json.loads(files["monsters.json"])
+    except Exception as e:
+        print(f"Mise à jour annulée ({e}) : on garde la version actuelle.")
+        return False
+    for name, data in files.items():
+        target = HERE / name
+        tmp = target.with_name(target.name + ".new")
+        tmp.write_bytes(data)
+        if target.exists():
+            target.replace(target.with_name(target.name + ".bak"))
+        tmp.replace(target)
+    (HERE / "version.json").write_text(json.dumps({"version": remote_version}), encoding="utf-8")
+    print(f"MHW Tracker mis à jour en v{remote_version}.")
+    return True
+
+
+def restart():
+    """Relance le programme avec les mêmes options (après une mise à jour)."""
+    import subprocess
+    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]],
+                     cwd=str(HERE), close_fds=True)
+    sys.exit(0)
+
+
+# ---------------------------------------------------------------------------
 # Adresses (HunterPie, MonsterHunterWorld.421810.map)
 # ---------------------------------------------------------------------------
 GAME_BUILD = 421810
@@ -1051,12 +1112,17 @@ def main():
     ap.add_argument("--pid", type=int, help="forcer le pid du jeu")
     ap.add_argument("--mode", choices=["tous", "cible", "cible_seule"],
                     help="affichage des monstres (sinon : le dernier choisi au clic molette)")
+    ap.add_argument("--sans-maj", action="store_true",
+                    help="ne pas chercher de mise à jour au démarrage")
     ap.add_argument("--raccourci", action="store_true",
                     help="crée un raccourci MHW Tracker sur le bureau et dans le menu Démarrer")
     args = ap.parse_args()
 
     if args.raccourci:
         sys.exit(create_shortcut())
+
+    if not args.sans_maj and check_for_update(quiet=not args.console):
+        restart()
 
     conn = Connection(load_monster_db(), args.pid)
     if args.console:

@@ -47,6 +47,12 @@ sudo sysctl kernel.yama.ptrace_scope=0    # temporaire, jusqu'au redémarrage
 
 ---
 
+## Mises à jour automatiques
+
+À chaque lancement, l'overlay regarde sur GitHub si une nouvelle version existe. Si oui, il la télécharge, remplace ses fichiers et redémarre tout seul : plus besoin de retélécharger le ZIP. L'ancienne version est gardée à côté, en `.bak`.
+Pas d'internet ? Il démarre normalement avec la version actuelle. Pour désactiver la vérification : `--sans-maj`.
+(La version `.exe` ne se met pas à jour toute seule : il faut retélécharger le `.exe`.)
+
 ## Commandes (Windows et Linux)
 
 **Raccourci** : lance une fois `python mhw_tracker.py --raccourci` (`python3` sous Linux).
@@ -73,3 +79,8 @@ Le monstre ciblé est celui que tu verrouilles (lock-on). Sinon, c'est celui ép
 ## Crédits
 
 Adresses mémoire, structures et seuils de capture : [HunterPie](https://github.com/HunterPie/HunterPie) (Apache 2.0). Noms français des monstres : [HunterPie/Localization](https://github.com/HunterPie/Localization) (MIT). Faiblesses (étoiles) : [MHWorldData](https://github.com/gatheringhallstudios/MHWorldData) (MIT).
+
+
+## Publier une nouvelle version (pour le développement)
+
+Augmenter `VERSION` dans `mhw_tracker.py` **et** le nombre dans `version.json` (même valeur), puis pousser sur `main`.
