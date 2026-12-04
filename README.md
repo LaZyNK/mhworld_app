@@ -13,7 +13,7 @@ Il est prévu pour la **dernière version de MHW (15.23)**, qui n'est plus mise 
 
 > **Dans le jeu**, mets l'affichage en **Fenêtré sans bordure** (Options › Affichage). En plein écran exclusif, l'overlay reste caché derrière le jeu.
 
-**Sommaire :** [Windows](#windows) · [Linux](#linux) · [Utilisation](#utilisation) · [Mises à jour](#mises-à-jour-automatiques) · [Problèmes fréquents](#problèmes-fréquents)
+**Sommaire :** [Windows](#windows) · [Linux](#linux) · [Utilisation](#utilisation) · [Mises à jour](#mises-à-jour-automatiques) · [Problèmes fréquents](#problèmes-fréquents) · [Désinstaller](#désinstaller)
 
 ---
 
@@ -165,6 +165,36 @@ Avec l'AppImage, c'est le fichier `.AppImage` lui-même qui est remplacé par ce
 | `Could not load the Qt platform plugin "xcb"` | `sudo apt install libxcb-cursor0` (Ubuntu/Debian) ou `sudo dnf install xcb-util-cursor` (Fedora). |
 | `python` introuvable (Windows) | Réinstalle Python en cochant **« Add python.exe to PATH »**. |
 | Les PV restent vides ou semblent faux | Lance le mode `--console` pendant une quête et ouvre une *issue* sur GitHub avec une capture. |
+
+---
+
+## Désinstaller
+
+MHW Tracker ne s'installe pas dans le système : il suffit d'effacer ses fichiers. Ferme d'abord l'overlay (clic droit).
+
+### Windows
+1. Supprime le **dossier** de MHW Tracker (par exemple `Documents\mhw-tracker`).
+2. Supprime le raccourci **MHW Tracker** du bureau. Pour celui du menu Démarrer : clic droit dessus › *Ouvrir l'emplacement du fichier*, puis supprime-le.
+3. *(Facultatif)* Efface les réglages enregistrés (position, mode). Dans une invite de commande :
+   ```
+   reg delete HKCU\Software\mhw-tracker /f
+   ```
+4. *(Facultatif)* Désinstalle PyQt6 : `python -m pip uninstall -y PyQt6 PyQt6-Qt6 PyQt6-sip`.
+   Pour retirer aussi Python : *Paramètres › Applications › Applications installées › Python*, puis *Désinstaller*. Ne le fais que si aucun autre programme ne s'en sert.
+
+### Linux (script, AppImage ou SteamOS)
+```bash
+rm -rf ~/mhw-tracker                               # le dossier (avec le .venv sur SteamOS)
+rm -f ~/Applications/MHW-Tracker-x86_64.AppImage   # l'AppImage, là où tu l'as rangée
+rm -f ~/.local/share/applications/mhw-tracker.desktop ~/.local/share/icons/mhw-tracker.png
+rm -rf ~/.config/mhw-tracker                       # réglages (position, mode)
+```
+Si tu avais modifié le réglage de sécurité `ptrace_scope` (Ubuntu, Mint, Debian…), remets-le comme avant :
+```bash
+sudo rm -f /etc/sysctl.d/10-mhw-tracker.conf
+sudo sysctl kernel.yama.ptrace_scope=1
+```
+*(Facultatif)* Pour retirer aussi PyQt6 : `sudo dnf remove python3-pyqt6` (Fedora), `sudo apt remove python3-pyqt6` (Ubuntu/Debian) ou `sudo pacman -R python-pyqt6` (Arch). Vérifie avant qu'aucun autre programme n'en a besoin : le gestionnaire de paquets affiche ce qu'il retirerait avec.
 
 ---
 
