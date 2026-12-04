@@ -132,7 +132,7 @@ python3 mhw_tracker.py --console
   - *cible en avant* (par défaut) : le monstre ciblé en grand et encadré en doré, les autres en petites lignes
   - *tous les monstres* : tout le monde en grand
   - *cible seule* : uniquement le monstre ciblé
-- **Clic droit** : quitter
+- **Croix ✕** en haut à droite : fermer l'overlay
 
 **Options au lancement** (à ajouter après `python mhw_tracker.py` ou `./lancer.sh`) :
 
@@ -140,7 +140,7 @@ python3 mhw_tracker.py --console
 |---|---|
 | `--scale 1.3` | agrandir l'overlay |
 | `--mode tous` / `cible` / `cible_seule` | forcer un mode d'affichage |
-| `--click-through` | les clics traversent l'overlay (place-le d'abord) |
+| `--click-through` | les clics traversent l'overlay (place-le d'abord ; la croix n'est alors plus cliquable : le fermer depuis le terminal avec Ctrl+C ou le gestionnaire des tâches) |
 | `--console` | affichage dans le terminal, sans overlay |
 | `--sans-maj` | ne pas chercher de mise à jour au démarrage |
 | `--raccourci` | créer le raccourci (bureau et menu Démarrer, ou menu des applications sous Linux) |
@@ -170,7 +170,7 @@ Avec l'AppImage, c'est le fichier `.AppImage` lui-même qui est remplacé par ce
 
 ## Désinstaller
 
-MHW Tracker ne s'installe pas dans le système : il suffit d'effacer ses fichiers. Ferme d'abord l'overlay (clic droit).
+MHW Tracker ne s'installe pas dans le système : il suffit d'effacer ses fichiers. Ferme d'abord l'overlay (croix ✕ en haut à droite).
 
 ### Windows
 1. Supprime le **dossier** de MHW Tracker (par exemple `Documents\mhw-tracker`).

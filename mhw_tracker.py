@@ -30,7 +30,7 @@ HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 # ---------------------------------------------------------------------------
 # Version et mise à jour automatique
 # ---------------------------------------------------------------------------
-VERSION = 5
+VERSION = 6
 UPDATE_BASE = "https://raw.githubusercontent.com/LaZyNK/mhworld_app/main/"
 # Garder LISEZMOI.md dans le dépôt : les versions ≤ 3 le téléchargent encore.
 UPDATE_FILES = ["mhw_tracker.py", "monsters.json", "README.md", "LISEZMOI.md", "lancer.sh", "lancer.bat",
@@ -944,6 +944,8 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             self.setWindowTitle("MHW Tracker")
             self.snap = None
             self._drag = None
+            self._hover_close = False
+            self.setMouseTracking(True)
             self._mode_msg_until = 0.0
             self.settings = QtCore.QSettings("mhw-tracker", "overlay")
             pos = self.settings.value("pos")
@@ -981,18 +983,35 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
                 self.resize(self.width(), h)
             self.update()
 
+        def close_rect(self) -> QtCore.QRectF:
+            w = self.width() / scale
+            return QtCore.QRectF(w - 34, 12, 22, 22)
+
+        def _on_close(self, e) -> bool:
+            pt = e.position()
+            return self.close_rect().contains(QtCore.QPointF(pt.x() / scale, pt.y() / scale))
+
+        def leaveEvent(self, e):
+            if self._hover_close:
+                self._hover_close = False
+                self.update()
+
         def mousePressEvent(self, e):
-            if e.button() == Qt.MouseButton.LeftButton:
+            if e.button() == Qt.MouseButton.LeftButton and self._on_close(e):
+                QtWidgets.QApplication.quit()
+            elif e.button() == Qt.MouseButton.LeftButton:
                 self._drag = e.globalPosition().toPoint() - self.pos()
             elif e.button() == Qt.MouseButton.MiddleButton:
                 self.mode = MODES[(MODES.index(self.mode) + 1) % len(MODES)]
                 self.settings.setValue("mode", self.mode)
                 self._mode_msg_until = time.monotonic() + 2.5
                 self.refresh()
-            elif e.button() == Qt.MouseButton.RightButton:
-                QtWidgets.QApplication.quit()
-
         def mouseMoveEvent(self, e):
+            hover = self._on_close(e)
+            if hover != self._hover_close:
+                self._hover_close = hover
+                self.setCursor(Qt.CursorShape.PointingHandCursor if hover else Qt.CursorShape.ArrowCursor)
+                self.update()
             if self._drag is not None:
                 self.move(e.globalPosition().toPoint() - self._drag)
 
@@ -1027,8 +1046,21 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             p.setFont(F(7, True)); p.setPen(C_GOLD_DIM)
             label = f"MODE : {MODE_LABEL[self.mode].upper()}" if time.monotonic() < self._mode_msg_until \
                 else "MHW TRACKER"
-            p.drawText(QtCore.QRectF(12, 8, w - 26, 32),
+            p.drawText(QtCore.QRectF(12, 8, w - 52, 32),
                        Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, label)
+            # Bouton fermer (croix)
+            cr = self.close_rect()
+            if self._hover_close:
+                p.setPen(Qt.PenStyle.NoPen)
+                p.setBrush(QtGui.QColor(200, 60, 50, 200))
+                p.drawEllipse(cr)
+            xpen = QtGui.QPen(C_TEXT if self._hover_close else C_GOLD_DIM, 2)
+            xpen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            p.setPen(xpen)
+            d = 5.5
+            c = cr.center()
+            p.drawLine(QtCore.QPointF(c.x() - d, c.y() - d), QtCore.QPointF(c.x() + d, c.y() + d))
+            p.drawLine(QtCore.QPointF(c.x() + d, c.y() - d), QtCore.QPointF(c.x() - d, c.y() + d))
             # séparateur
             sep = QtGui.QLinearGradient(12, 0, w - 12, 0)
             sep.setColorAt(0, QtGui.QColor(176, 140, 72, 0)); sep.setColorAt(0.5, QtGui.QColor(176, 140, 72, 160))
