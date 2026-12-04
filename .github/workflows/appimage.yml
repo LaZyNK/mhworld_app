@@ -1,0 +1,51 @@
+# Fabrique l'AppImage Linux et la publie dans une Release « vN »
+# (N = VERSION de mhw_tracker.py). Se lance quand version.json change.
+name: AppImage Linux
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [version.json]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fabriquer l'AppImage
+        run: packaging/build-appimage.sh
+
+      - name: Tester l'AppImage (mode console + overlay sous écran virtuel)
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libegl1 libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0 >/dev/null
+          set +e
+          timeout 6 ./MHW-Tracker-x86_64.AppImage --console --sans-maj > console.log 2>&1; c1=$?
+          timeout 8 xvfb-run -a ./MHW-Tracker-x86_64.AppImage --sans-maj > overlay.log 2>&1; c2=$?
+          set -e
+          echo "--- console ($c1)"; tail -5 console.log
+          echo "--- overlay ($c2)"; tail -20 overlay.log
+          grep -q "En attente" console.log
+          [ "$c2" = "124" ]   # 124 = toujours en marche quand le délai a expiré : pas de plantage
+
+      - name: Lire la version
+        id: v
+        run: echo "n=$(grep -m1 '^VERSION = ' mhw_tracker.py | cut -d' ' -f3)" >> "$GITHUB_OUTPUT"
+
+      - name: Publier la Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.v.outputs.n }}
+          name: MHW Tracker v${{ steps.v.outputs.n }} (Linux AppImage)
+          target_commitish: ${{ github.sha }}
+          make_latest: true
+          body: |
+            AppImage Linux (Fedora, Ubuntu, Arch, SteamOS…) : télécharge le fichier, rends-le exécutable et lance-le.
+            Elle se met à jour toute seule au démarrage. Instructions complètes dans le README.
+          files: MHW-Tracker-x86_64.AppImage

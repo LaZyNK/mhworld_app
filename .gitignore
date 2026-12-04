@@ -5,3 +5,4 @@ dist/
 *.bak
 *.new
 .venv/
+MHW-Tracker-x86_64.AppImage

@@ -30,10 +30,13 @@ HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 # ---------------------------------------------------------------------------
 # Version et mise à jour automatique
 # ---------------------------------------------------------------------------
-VERSION = 4
+VERSION = 5
 UPDATE_BASE = "https://raw.githubusercontent.com/LaZyNK/mhworld_app/main/"
 # Garder LISEZMOI.md dans le dépôt : les versions ≤ 3 le téléchargent encore.
-UPDATE_FILES = ["mhw_tracker.py", "monsters.json", "README.md", "LISEZMOI.md", "lancer.sh", "lancer.bat"]
+UPDATE_FILES = ["mhw_tracker.py", "monsters.json", "README.md", "LISEZMOI.md", "lancer.sh", "lancer.bat",
+                "icon.png"]
+RELEASES_API = "https://api.github.com/repos/LaZyNK/mhworld_app/releases/latest"
+APPIMAGE = os.environ.get("APPIMAGE")  # défini quand on tourne depuis l'AppImage
 
 
 def check_for_update(quiet=False) -> bool:
@@ -41,6 +44,8 @@ def check_for_update(quiet=False) -> bool:
     Renvoie True si des fichiers ont été remplacés (il faut alors redémarrer)."""
     if getattr(sys, "frozen", False):
         return False  # version .exe : pas de mise à jour des fichiers
+    if APPIMAGE:
+        return check_for_appimage_update(quiet)
     import urllib.request
 
     def get(name: str) -> bytes:
@@ -81,11 +86,52 @@ def check_for_update(quiet=False) -> bool:
     return True
 
 
+def check_for_appimage_update(quiet=False) -> bool:
+    """Version AppImage : remplace le fichier .AppImage par celui de la dernière Release."""
+    import urllib.request
+    try:
+        req = urllib.request.Request(RELEASES_API, headers={"User-Agent": "mhw-tracker",
+                                                            "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            rel = json.loads(r.read())
+        remote_version = int(str(rel.get("tag_name", "v0")).lstrip("v").split(".")[0])
+        asset = next(a for a in rel.get("assets", []) if a["name"].endswith(".AppImage"))
+    except Exception as e:
+        if not quiet:
+            print(f"Vérification des mises à jour impossible ({e}) : on continue.")
+        return False
+    if remote_version <= VERSION:
+        if not quiet:
+            print(f"MHW Tracker v{VERSION} : à jour.")
+        return False
+    target = Path(APPIMAGE)
+    tmp = target.with_name(target.name + ".new")
+    print(f"Mise à jour v{VERSION} → v{remote_version} (téléchargement de l'AppImage)…")
+    try:
+        req = urllib.request.Request(asset["browser_download_url"], headers={"User-Agent": "mhw-tracker"})
+        with urllib.request.urlopen(req, timeout=120) as r, open(tmp, "wb") as f:
+            while chunk := r.read(1 << 20):
+                f.write(chunk)
+        if tmp.stat().st_size < 1_000_000:
+            raise ValueError("fichier téléchargé trop petit")
+        tmp.chmod(0o755)
+        tmp.replace(target)
+    except Exception as e:
+        tmp.unlink(missing_ok=True)
+        print(f"Mise à jour annulée ({e}) : on garde la version actuelle.")
+        return False
+    print(f"MHW Tracker mis à jour en v{remote_version}.")
+    return True
+
+
 def restart():
     """Relance le programme avec les mêmes options (après une mise à jour)."""
     import subprocess
-    subprocess.Popen([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]],
-                     cwd=str(HERE), close_fds=True)
+    if APPIMAGE:
+        subprocess.Popen([APPIMAGE, *sys.argv[1:]], close_fds=True)
+    else:
+        subprocess.Popen([sys.executable, str(Path(__file__).resolve()), *sys.argv[1:]],
+                         cwd=str(HERE), close_fds=True)
     sys.exit(0)
 
 
@@ -1092,11 +1138,22 @@ foreach ($dir in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFo
     # Linux : entrée dans le menu des applications
     apps = Path.home() / ".local/share/applications"
     apps.mkdir(parents=True, exist_ok=True)
+    icon = "applications-games"
+    src_icon = HERE / "icon.png"
+    if src_icon.exists():
+        icons = Path.home() / ".local/share/icons"
+        icons.mkdir(parents=True, exist_ok=True)
+        (icons / "mhw-tracker.png").write_bytes(src_icon.read_bytes())
+        icon = str(icons / "mhw-tracker.png")
+    if APPIMAGE:
+        exec_line, workdir = f"Exec=\"{APPIMAGE}\"", Path(APPIMAGE).parent
+    else:
+        exec_line, workdir = f"Exec=\"{sys.executable}\" \"{script}\"", script.parent
     desktop = apps / "mhw-tracker.desktop"
     desktop.write_text(
         "[Desktop Entry]\nType=Application\nName=MHW Tracker\n"
         "Comment=Overlay Monster Hunter: World\n"
-        f"Exec=\"{sys.executable}\" \"{script}\"\nPath={script.parent}\nIcon=applications-games\n"
+        f"{exec_line}\nPath={workdir}\nIcon={icon}\n"
         "Terminal=false\nCategories=Game;\n", encoding="utf-8")
     print(f"Raccourci créé : {desktop} (visible dans le menu des applications)")
     return 0
