@@ -30,17 +30,92 @@ HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 # ---------------------------------------------------------------------------
 # Version et mise à jour automatique
 # ---------------------------------------------------------------------------
-VERSION = 7
+VERSION = 8
 REPO = "LaZyNK/mhworld_app"
 RELEASES_API = f"https://api.github.com/repos/{REPO}/releases/latest"
 RELEASES_PAGE = f"https://github.com/{REPO}/releases"
 # Les fichiers sont pris au tag de la Release (version publiée et testée), jamais sur main.
 RAW_AT_TAG = "https://raw.githubusercontent.com/" + REPO + "/{tag}/{name}"
 # Garder LISEZMOI.md dans le dépôt : les versions ≤ 3 le téléchargent encore.
-UPDATE_FILES = ["mhw_tracker.py", "monsters.json", "README.md", "LISEZMOI.md", "lancer.sh", "lancer.bat",
+UPDATE_FILES = ["mhw_tracker.py", "monsters.json", "README.md", "README.en.md", "LISEZMOI.md", "lancer.sh", "lancer.bat",
                 "icon.png"]
 APPIMAGE = os.environ.get("APPIMAGE")  # défini quand on tourne depuis l'AppImage
 UPDATE_MODES = ("notifier", "auto", "off")
+
+
+# --- Langue (français / anglais) ---------------------------------------------
+TEXTS = {
+    "waiting_game": ("En attente du jeu…", "Waiting for the game…"),
+    "game_closed": ("Jeu fermé — en attente…", "Game closed — waiting…"),
+    "waiting_mhw": ("En attente de Monster Hunter: World…", "Waiting for Monster Hunter: World…"),
+    "connected": ("Connecté (pid {pid})", "Connected (pid {pid})"),
+    "read_error": ("Lecture impossible : {e}", "Cannot read memory: {e}"),
+    "denied_linux": ("Accès refusé à la mémoire du jeu. Lance l'outil avec le même utilisateur que Steam, "
+                     "ou voir « Problèmes fréquents » dans le README.",
+                     "Access to the game's memory was denied. Run the tool as the same user as Steam, "
+                     "or see \"Troubleshooting\" in the README."),
+    "denied_windows": ("Accès refusé à la mémoire du jeu. Si le jeu est lancé en administrateur, "
+                       "lance MHW Tracker en administrateur aussi.",
+                       "Access to the game's memory was denied. If the game runs as administrator, "
+                       "run MHW Tracker as administrator too."),
+    "mission": ("Mission", "Quest"),
+    "no_monster": ("Aucun grand monstre dans la zone", "No large monster in the area"),
+    "st_dead": ("MORT / CAPTURÉ", "DEAD / CAPTURED"),
+    "st_capturable": ("CAPTURABLE", "CAPTURABLE"),
+    "st_capture_at": ("CAPTURE ≤ {pct} %", "CAPTURE ≤ {pct}%"),
+    "st_no_capture": ("NON CAPTURABLE", "CAN'T CAPTURE"),
+    "weak": ("FAIBLE", "WEAK"),
+    "no_weak": ("Pas de faiblesse élémentaire marquée", "No notable elemental weakness"),
+    "el_fire": ("Feu", "Fire"), "el_water": ("Eau", "Water"), "el_thunder": ("Foudre", "Thunder"),
+    "el_ice": ("Glace", "Ice"), "el_dragon": ("Dragon", "Dragon"),
+    "mode": ("MODE", "MODE"),
+    "mode_tous": ("tous les monstres", "all monsters"),
+    "mode_cible": ("cible en avant", "target first"),
+    "mode_cible_seule": ("cible seule", "target only"),
+    "upd_available": ("Nouvelle version v{new} disponible (actuelle : v{cur})",
+                      "New version v{new} available (current: v{cur})"),
+    "upd_installing": ("Installation de la v{new}…", "Installing v{new}…"),
+    "upd_failed": ("La mise à jour a échoué", "The update failed"),
+    "btn_changes": ("Voir les changements", "See changes"),
+    "btn_install": ("Installer", "Install"),
+    "btn_retry": ("Réessayer", "Retry"),
+    "btn_later": ("Plus tard", "Later"),
+    "upd_cancelled": ("Mise à jour annulée ({e}) : on garde la version actuelle.",
+                      "Update cancelled ({e}): keeping the current version."),
+    "upd_downloading": ("Téléchargement de la v{new}…", "Downloading v{new}…"),
+    "upd_done": ("MHW Tracker mis à jour en v{new}.", "MHW Tracker updated to v{new}."),
+    "lang_saved": ("Langue : français (retenu pour la suite)", "Language: English (saved)"),
+}
+LANG = "fr"
+
+
+def tr(key: str, **kw) -> str:
+    fr, en = TEXTS[key]
+    return (en if LANG == "en" else fr).format(**kw)
+
+
+def default_lang() -> str:
+    import locale
+    for v in (os.environ.get("LANG", ""), os.environ.get("LC_ALL", "")):
+        if v:
+            return "fr" if v.lower().startswith("fr") else "en"
+    try:
+        loc = locale.getlocale()[0] or ""
+        if IS_WINDOWS and not loc:
+            import ctypes
+            loc = locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage(), "")
+    except Exception:
+        loc = ""
+    return "fr" if loc.lower().startswith(("fr", "french")) else "en"
+
+
+def set_lang(lang: str, save: bool = False):
+    global LANG
+    LANG = lang if lang in ("fr", "en") else "fr"
+    if save:
+        cfg = load_config()
+        cfg["langue"] = LANG
+        save_config(cfg)
 
 
 # --- Réglages (mode de mise à jour) -----------------------------------------
@@ -107,7 +182,7 @@ def apply_update(info: dict, log=print) -> bool:
                 raise ValueError("pas d'AppImage dans cette Release")
             target = Path(APPIMAGE)
             tmp = target.with_name(target.name + ".new")
-            log(f"Téléchargement de l'AppImage v{info['version']}…")
+            log(tr("upd_downloading", new=info["version"]))
             data = _http_get(info["appimage_url"], timeout=180)
             if len(data) < 1_000_000:
                 raise ValueError("fichier téléchargé trop petit")
@@ -115,7 +190,7 @@ def apply_update(info: dict, log=print) -> bool:
             tmp.chmod(0o755)
             tmp.replace(target)
         else:
-            log(f"Téléchargement de la v{info['version']}…")
+            log(tr("upd_downloading", new=info["version"]))
             files = {n: _http_get(RAW_AT_TAG.format(tag=info["tag"], name=n), timeout=20) for n in UPDATE_FILES}
             compile(files["mhw_tracker.py"], "mhw_tracker.py", "exec")  # le nouveau code doit être valide
             json.loads(files["monsters.json"])
@@ -127,9 +202,9 @@ def apply_update(info: dict, log=print) -> bool:
                     target.replace(target.with_name(target.name + ".bak"))  # ancienne version gardée
                 tmp.replace(target)
     except Exception as e:
-        log(f"Mise à jour annulée ({e}) : on garde la version actuelle.")
+        log(tr("upd_cancelled", e=e))
         return False
-    log(f"MHW Tracker mis à jour en v{info['version']}.")
+    log(tr("upd_done", new=info["version"]))
     return True
 
 
@@ -260,10 +335,7 @@ class LinuxMemory(ProcessMemory):
         try:
             self._fd = os.open(f"/proc/{pid}/mem", os.O_RDONLY)
         except PermissionError as e:
-            raise MemoryError_(
-                "Accès refusé à la mémoire du jeu. Lance l'outil avec le même "
-                "utilisateur que Steam, ou voir « Si ça ne marche pas » dans le LISEZMOI."
-            ) from e
+            raise MemoryError_(tr("denied_linux")) from e
 
     def close(self):
         try:
@@ -332,10 +404,7 @@ class WindowsMemory(ProcessMemory):
         self.pid = pid
         self._h = _k32.OpenProcess(PROCESS_VM_READ | PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
         if not self._h:
-            raise MemoryError_(
-                "Accès refusé à la mémoire du jeu. Si le jeu est lancé en administrateur, "
-                "lance MHW Tracker en administrateur aussi."
-            )
+            raise MemoryError_(tr("denied_windows"))
         self._buf_size = 0
         self._buf = None
 
@@ -528,7 +597,7 @@ class GameReader:
             result.append({
                 "address": mon,
                 "id": mid,
-                "name": info["name"],
+                "name": info.get("name_en", info["name"]) if LANG == "en" else info["name"],
                 "hp": cur_hp,
                 "max_hp": max_hp,
                 "ratio": ratio,
@@ -595,17 +664,17 @@ class Connection:
         self.db = db
         self.forced_pid = forced_pid
         self.reader: GameReader | None = None
-        self.status = "En attente du jeu…"
+        self.status = tr("waiting_game")
 
     def tick(self) -> dict | None:
         if self.reader and not self.reader.mem.is_alive():
             self.reader.mem.close()
             self.reader = None
-            self.status = "Jeu fermé — en attente…"
+            self.status = tr("game_closed")
         if not self.reader:
             pid = self.forced_pid or find_game_pid()
             if not pid:
-                self.status = "En attente de Monster Hunter: World…"
+                self.status = tr("waiting_mhw")
                 return None
             try:
                 mem = open_memory(pid)
@@ -613,11 +682,11 @@ class Connection:
                 self.status = str(e)
                 return None
             self.reader = GameReader(mem, find_base_address(pid), self.db)
-            self.status = f"Connecté (pid {pid})"
+            self.status = tr("connected", pid=pid)
         try:
             return self.reader.snapshot()
         except Exception as e:  # lecture pendant un chargement, etc.
-            self.status = f"Lecture impossible : {e}"
+            self.status = tr("read_error", e=e)
             return None
 
 
@@ -636,25 +705,25 @@ def run_console(conn: Connection, interval: float):
             snap = conn.tick()
             lines = [f"MHW Tracker — {conn.status}"]
             if snap:
-                lines.append(f"⏱  Mission : {fmt_time(snap['elapsed'])}")
+                lines.append(f"⏱  {tr('mission')} : {fmt_time(snap['elapsed'])}")
                 for mon in snap["monsters"]:
                     bar = "█" * int(mon["ratio"] * 30)
                     tag = ""
                     if mon["dead"]:
-                        tag = "  ✝ mort/capturé"
+                        tag = "  ✝ " + tr("st_dead")
                     elif mon["capturable"]:
-                        tag = "  ✅ CAPTURABLE"
+                        tag = "  ✅ " + tr("st_capturable")
                     elif not mon["can_be_captured"]:
-                        tag = "  (non capturable)"
+                        tag = "  (" + tr("st_no_capture") + ")"
                     else:
-                        tag = f"  capture à {int(mon['capture_threshold'] * 100)} %"
+                        tag = "  " + tr("st_capture_at", pct=int(mon["capture_threshold"] * 100))
                     mark = "◎ " if mon["target"] else "  "
                     lines.append(
                         f"{mark}{mon['name']:<22} {mon['hp']:>7.0f}/{mon['max_hp']:<7.0f} "
                         f"{mon['ratio'] * 100:5.1f} % {bar:<30}{tag}"
                     )
                 if not snap["monsters"]:
-                    lines.append("Aucun grand monstre dans la zone.")
+                    lines.append(tr("no_monster"))
             print("\033[2J\033[H" + "\n".join(lines), flush=True)
             time.sleep(interval)
     except KeyboardInterrupt:
@@ -680,7 +749,9 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
     Qt = QtCore.Qt
 
     MODES = ["tous", "cible", "cible_seule"]
-    MODE_LABEL = {"tous": "tous les monstres", "cible": "cible en avant", "cible_seule": "cible seule"}
+
+    def mode_label(m):
+        return tr("mode_" + m)
     HEADER_H, FULL_H, COMPACT_H, PAD = 48, 84, 30, 8
     BANNER_H = 82
     W = 380
@@ -785,16 +856,16 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
         p.restore()
 
     # ---- Éléments (faiblesses) -------------------------------------------
-    ELEM = {
-        "fire": ("Feu", QtGui.QColor(242, 104, 52)),
-        "water": ("Eau", QtGui.QColor(70, 150, 240)),
-        "thunder": ("Foudre", QtGui.QColor(246, 210, 60)),
-        "ice": ("Glace", QtGui.QColor(140, 220, 245)),
-        "dragon": ("Dragon", QtGui.QColor(196, 70, 160)),
+    ELEM_COLOR = {
+        "fire": QtGui.QColor(242, 104, 52),
+        "water": QtGui.QColor(70, 150, 240),
+        "thunder": QtGui.QColor(246, 210, 60),
+        "ice": QtGui.QColor(140, 220, 245),
+        "dragon": QtGui.QColor(196, 70, 160),
     }
 
     def icon_element(p, el, cx, cy, s):
-        col = ELEM[el][1]
+        col = ELEM_COLOR[el]
         p.save()
         p.setPen(Qt.PenStyle.NoPen); p.setBrush(col)
         r = s / 2
@@ -850,13 +921,13 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
         p.setFont(F(8, True)); p.setPen(C_MUTED)
         fm = QtGui.QFontMetricsF(p.font())
         if not weak:
-            p.drawText(QtCore.QPointF(x, cy + 4), "Pas de faiblesse élémentaire marquée")
+            p.drawText(QtCore.QPointF(x, cy + 4), tr("no_weak"))
             p.restore(); return
-        lbl = "FAIBLE"
+        lbl = tr("weak")
         p.drawText(QtCore.QPointF(x, cy + 4), lbl)
         x += fm.horizontalAdvance(lbl) + 9
         for el, stars in weak:
-            name, col = ELEM[el]
+            name, col = tr("el_" + el), ELEM_COLOR[el]
             icon_element(p, el, x + 6, cy, 12)
             x += 15
             p.setPen(col); p.setFont(F(8, True))
@@ -947,12 +1018,12 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
 
     def status_of(mon):
         if mon["dead"]:
-            return "MORT / CAPTURÉ", C_MUTED, icon_skull
+            return tr("st_dead"), C_MUTED, icon_skull
         if mon["capturable"]:
-            return "CAPTURABLE", C_GREEN, icon_net
+            return tr("st_capturable"), C_GREEN, icon_net
         if mon["can_be_captured"]:
-            return f"CAPTURE ≤ {int(mon['capture_threshold'] * 100)} %", C_GOLD_DIM, icon_net
-        return "NON CAPTURABLE", C_MUTED, icon_shield_x
+            return tr("st_capture_at", pct=int(mon["capture_threshold"] * 100)), C_GOLD_DIM, icon_net
+        return tr("st_no_capture"), C_MUTED, icon_shield_x
 
     class Overlay(QtWidgets.QWidget):
         def __init__(self):
@@ -1046,6 +1117,14 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             w = self.width() / scale
             return QtCore.QRectF(w - 34, 12, 22, 22)
 
+        def lang_rect(self) -> QtCore.QRectF:
+            w = self.width() / scale
+            return QtCore.QRectF(w - 66, 14, 26, 18)
+
+        def _on_lang(self, e) -> bool:
+            pt = e.position()
+            return self.lang_rect().contains(QtCore.QPointF(pt.x() / scale, pt.y() / scale))
+
         def _on_close(self, e) -> bool:
             pt = e.position()
             return self.close_rect().contains(QtCore.QPointF(pt.x() / scale, pt.y() / scale))
@@ -1071,6 +1150,9 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
                 self.refresh()
             elif e.button() == Qt.MouseButton.LeftButton and self._on_close(e):
                 QtWidgets.QApplication.quit()
+            elif e.button() == Qt.MouseButton.LeftButton and self._on_lang(e):
+                set_lang("en" if LANG == "fr" else "fr", save=True)
+                self.refresh()
             elif e.button() == Qt.MouseButton.LeftButton:
                 self._drag = e.globalPosition().toPoint() - self.pos()
             elif e.button() == Qt.MouseButton.MiddleButton:
@@ -1079,7 +1161,7 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
                 self._mode_msg_until = time.monotonic() + 2.5
                 self.refresh()
         def mouseMoveEvent(self, e):
-            hover = self._on_close(e) or self._button_at(e) is not None
+            hover = self._on_close(e) or self._on_lang(e) or self._button_at(e) is not None
             if hover != self._hover_close:
                 self._hover_close = hover
                 self.setCursor(Qt.CursorShape.PointingHandCursor if hover else Qt.CursorShape.ArrowCursor)
@@ -1099,9 +1181,9 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             p.drawRoundedRect(box, 8, 8)
             info = self.upd_info or {}
             p.setFont(F(9, True)); p.setPen(QtGui.QColor(160, 200, 255))
-            title = {"available": f"Nouvelle version v{info.get('version')} disponible (actuelle : v{VERSION})",
-                     "installing": f"Installation de la v{info.get('version')}…",
-                     "failed": "La mise à jour a échoué"}.get(self.upd_state, "")
+            title = {"available": tr("upd_available", new=info.get("version"), cur=VERSION),
+                     "installing": tr("upd_installing", new=info.get("version")),
+                     "failed": tr("upd_failed")}.get(self.upd_state, "")
             p.drawText(QtCore.QRectF(box.x() + 10, box.y() + 5, box.width() - 20, 18),
                        Qt.AlignmentFlag.AlignVCenter, title)
             # Ligne de détail : 1re ligne des notes de version, ou message d'erreur
@@ -1115,9 +1197,9 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             self._buttons = {}
             if self.upd_state == "installing":
                 return
-            specs = [("voir", "Voir les changements", False),
-                     ("installer", "Réessayer" if self.upd_state == "failed" else "Installer", True),
-                     ("plus_tard", "Plus tard", False)]
+            specs = [("voir", tr("btn_changes"), False),
+                     ("installer", tr("btn_retry") if self.upd_state == "failed" else tr("btn_install"), True),
+                     ("plus_tard", tr("btn_later"), False)]
             x, by = box.x() + 10, box.y() + 44
             p.setFont(F(8, True))
             fm = QtGui.QFontMetricsF(p.font())
@@ -1156,10 +1238,16 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             p.setFont(F(15, True)); p.setPen(C_GOLD)
             p.drawText(QtCore.QRectF(38, 8, 150, 32), Qt.AlignmentFlag.AlignVCenter, fmt_time(elapsed))
             p.setFont(F(7, True)); p.setPen(C_GOLD_DIM)
-            label = f"MODE : {MODE_LABEL[self.mode].upper()}" if time.monotonic() < self._mode_msg_until \
+            label = f"{tr('mode')} : {mode_label(self.mode).upper()}" if time.monotonic() < self._mode_msg_until \
                 else "MHW TRACKER"
-            p.drawText(QtCore.QRectF(12, 8, w - 52, 32),
+            p.drawText(QtCore.QRectF(12, 8, w - 80, 32),
                        Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, label)
+            # Badge de langue (cliquable : FR ⇄ EN)
+            lr = self.lang_rect()
+            p.setPen(QtGui.QPen(C_GOLD_DIM, 1)); p.setBrush(QtGui.QColor(232, 190, 96, 25))
+            p.drawRoundedRect(lr, 5, 5)
+            p.setFont(F(7, True)); p.setPen(C_GOLD)
+            p.drawText(lr, Qt.AlignmentFlag.AlignCenter, LANG.upper())
             # Bouton fermer (croix)
             cr = self.close_rect()
             if self._hover_close:
@@ -1194,7 +1282,7 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             rows = self.layout_rows()
             if not rows:
                 p.drawText(QtCore.QRectF(14, top, w - 28, 32), Qt.AlignmentFlag.AlignVCenter,
-                           "Aucun grand monstre dans la zone")
+                           tr("no_monster"))
                 return
 
             y = top
@@ -1328,9 +1416,17 @@ def main():
     ap.add_argument("--maj-mode", choices=UPDATE_MODES,
                     help="notifier (défaut : prévient, installe seulement si tu le demandes), "
                          "auto (installe sans demander) ou off (ne vérifie jamais). Retenu pour la suite.")
+    ap.add_argument("--langue", "--lang", choices=["fr", "en"],
+                    help="langue : fr ou en (retenue pour la suite ; sinon langue du système)")
     ap.add_argument("--raccourci", action="store_true",
                     help="crée un raccourci MHW Tracker sur le bureau et dans le menu Démarrer")
     args = ap.parse_args()
+
+    if args.langue:
+        set_lang(args.langue, save=True)
+        print(tr("lang_saved"))
+    else:
+        set_lang(load_config().get("langue") or default_lang())
 
     if args.raccourci:
         sys.exit(create_shortcut())

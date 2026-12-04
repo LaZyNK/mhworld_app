@@ -56,6 +56,8 @@ jobs:
           { echo "## Nouveautés"; echo; jq -r '.notes // "Pas de notes pour cette version."' version.json; echo
             echo "---"
             echo "**Linux :** télécharge l'AppImage, rends-la exécutable et lance-la. **Windows :** voir le README (méthode Python)."
+            echo
+            echo "**Linux:** download the AppImage, make it executable and run it. **Windows:** see the README (Python method)."
             echo "Détail du code modifié : https://github.com/${{ github.repository }}/commits/v$n"; } > notes.md
 
       - name: Publier la Release

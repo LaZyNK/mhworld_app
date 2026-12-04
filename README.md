@@ -1,5 +1,7 @@
 # MHW Tracker
 
+🇬🇧 **[English version](README.en.md)**
+
 Overlay pour **Monster Hunter: World** (Windows et Linux, dont Fedora et SteamOS), à afficher par-dessus le jeu :
 
 - les **PV des grands monstres**, avec une barre graduée
@@ -7,6 +9,7 @@ Overlay pour **Monster Hunter: World** (Windows et Linux, dont Fedora et SteamOS
 - le **temps passé en mission**
 - les **2 plus grosses faiblesses élémentaires** de chaque monstre, en étoiles, comme dans le carnet de chasse
 - le **monstre ciblé** (lock-on, épinglé sur la carte ou cible de quête) mis en avant
+- en **français ou en anglais**, noms des monstres compris
 
 L'overlay lit seulement la mémoire du jeu. Il n'injecte rien et ne modifie rien.
 Il est prévu pour la **dernière version de MHW (15.23)**, qui n'est plus mise à jour.
@@ -55,7 +58,7 @@ Un seul fichier qui contient tout (Python et PyQt6 compris). Il marche sur Fedor
    ```
 3. Double-clic pour lancer. Pour l'ajouter au menu des applications : `./MHW-Tracker-x86_64.AppImage --raccourci`.
 
-L'AppImage **se met à jour toute seule** : à chaque lancement, elle télécharge la nouvelle version si elle existe et remplace son propre fichier. Range-la donc dans un dossier où tu as les droits d'écriture, par exemple `~/Applications`.
+L'AppImage **propose ses mises à jour** : quand tu acceptes, elle télécharge la nouvelle version et remplace son propre fichier. Range-la donc dans un dossier où tu as les droits d'écriture, par exemple `~/Applications`.
 Il faut quand même vérifier le réglage de [l'étape 3](#3-autoriser-la-lecture-de-la-mémoire-du-jeu-selon-la-distribution), surtout sur Ubuntu, Mint et Debian.
 Sur SteamOS, l'overlay ne s'affiche qu'en **mode Bureau** (voir plus bas).
 
@@ -132,6 +135,7 @@ python3 mhw_tracker.py --console
   - *cible en avant* (par défaut) : le monstre ciblé en grand et encadré en doré, les autres en petites lignes
   - *tous les monstres* : tout le monde en grand
   - *cible seule* : uniquement le monstre ciblé
+- **Badge FR / EN** dans l'en-tête : changer de langue (le choix est retenu)
 - **Croix ✕** en haut à droite : fermer l'overlay
 
 **Options au lancement** (à ajouter après `python mhw_tracker.py` ou `./lancer.sh`) :
@@ -142,6 +146,7 @@ python3 mhw_tracker.py --console
 | `--mode tous` / `cible` / `cible_seule` | forcer un mode d'affichage |
 | `--click-through` | les clics traversent l'overlay (place-le d'abord ; la croix n'est alors plus cliquable : le fermer depuis le terminal avec Ctrl+C ou le gestionnaire des tâches) |
 | `--console` | affichage dans le terminal, sans overlay |
+| `--langue fr` / `en` | choisir la langue (retenue ; sinon celle du système) |
 | `--sans-maj`, `--maj`, `--maj-mode` | voir [Mises à jour](#mises-à-jour) |
 | `--raccourci` | créer le raccourci (bureau et menu Démarrer, ou menu des applications sous Linux) |
 
@@ -188,7 +193,7 @@ MHW Tracker ne s'installe pas dans le système : il suffit d'effacer ses fichier
 ### Windows
 1. Supprime le **dossier** de MHW Tracker (par exemple `Documents\mhw-tracker`).
 2. Supprime le raccourci **MHW Tracker** du bureau. Pour celui du menu Démarrer : clic droit dessus › *Ouvrir l'emplacement du fichier*, puis supprime-le.
-3. *(Facultatif)* Efface les réglages enregistrés (position, mode, mises à jour). Dans une invite de commande :
+3. *(Facultatif)* Efface les réglages enregistrés (position, mode, langue, mises à jour). Dans une invite de commande :
    ```
    reg delete HKCU\Software\mhw-tracker /f
    rmdir /s /q "%APPDATA%\mhw-tracker"
@@ -201,7 +206,7 @@ MHW Tracker ne s'installe pas dans le système : il suffit d'effacer ses fichier
 rm -rf ~/mhw-tracker                               # le dossier (avec le .venv sur SteamOS)
 rm -f ~/Applications/MHW-Tracker-x86_64.AppImage   # l'AppImage, là où tu l'as rangée
 rm -f ~/.local/share/applications/mhw-tracker.desktop ~/.local/share/icons/mhw-tracker.png
-rm -rf ~/.config/mhw-tracker                       # réglages (position, mode, mises à jour)
+rm -rf ~/.config/mhw-tracker                       # réglages (position, mode, langue, mises à jour)
 ```
 Si tu avais modifié le réglage de sécurité `ptrace_scope` (Ubuntu, Mint, Debian…), remets-le comme avant :
 ```bash
@@ -215,7 +220,7 @@ sudo sysctl kernel.yama.ptrace_scope=1
 ## Crédits
 
 - Adresses mémoire, structures et seuils de capture : [HunterPie](https://github.com/HunterPie/HunterPie) (Apache 2.0)
-- Noms français des monstres : [HunterPie/Localization](https://github.com/HunterPie/Localization) (MIT)
+- Noms des monstres (français et anglais) : [HunterPie/Localization](https://github.com/HunterPie/Localization) (MIT)
 - Faiblesses élémentaires (étoiles) : [MHWorldData](https://github.com/gatheringhallstudios/MHWorldData) (MIT)
 
 Monster Hunter est une marque de Capcom. Ce projet de fans n'est ni affilié à Capcom, ni approuvé par Capcom.

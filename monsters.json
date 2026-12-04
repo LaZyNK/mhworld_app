@@ -11,7 +11,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Anjanath"
  },
  "1": {
   "name": "Rathalos",
@@ -25,7 +26,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Rathalos"
  },
  "4": {
   "name": "Zorah Magdaros",
@@ -39,7 +41,8 @@
     "dragon",
     3
    ]
-  ]
+  ],
+  "name_en": "Zorah Magdaros"
  },
  "7": {
   "name": "Grand Jagras",
@@ -53,7 +56,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Great Jagras"
  },
  "9": {
   "name": "Rathian",
@@ -67,7 +71,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Rathian"
  },
  "10": {
   "name": "Rathian Sakura",
@@ -81,7 +86,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Pink Rathian"
  },
  "11": {
   "name": "Rathalos Azur",
@@ -95,7 +101,8 @@
     "ice",
     2
    ]
-  ]
+  ],
+  "name_en": "Azure Rathalos"
  },
  "12": {
   "name": "Diablos",
@@ -109,7 +116,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Diablos"
  },
  "13": {
   "name": "Diablos Noire",
@@ -123,7 +131,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Black Diablos"
  },
  "14": {
   "name": "Kirin",
@@ -137,7 +146,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Kirin"
  },
  "15": {
   "name": "Behemoth",
@@ -151,7 +161,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Behemoth"
  },
  "16": {
   "name": "Kushala Daora",
@@ -165,7 +176,8 @@
     "dragon",
     2
    ]
-  ]
+  ],
+  "name_en": "Kushala Daora"
  },
  "17": {
   "name": "Lunastra",
@@ -179,7 +191,8 @@
     "dragon",
     2
    ]
-  ]
+  ],
+  "name_en": "Lunastra"
  },
  "18": {
   "name": "Teostra",
@@ -193,7 +206,8 @@
     "ice",
     3
    ]
-  ]
+  ],
+  "name_en": "Teostra"
  },
  "19": {
   "name": "Lavasioth",
@@ -207,7 +221,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Lavasioth"
  },
  "20": {
   "name": "Deviljho",
@@ -221,7 +236,8 @@
     "dragon",
     3
    ]
-  ]
+  ],
+  "name_en": "Deviljho"
  },
  "21": {
   "name": "Barroth",
@@ -235,7 +251,8 @@
     "ice",
     2
    ]
-  ]
+  ],
+  "name_en": "Barroth"
  },
  "22": {
   "name": "Uragaan",
@@ -249,7 +266,8 @@
     "ice",
     2
    ]
-  ]
+  ],
+  "name_en": "Uragaan"
  },
  "23": {
   "name": "Leshen",
@@ -263,7 +281,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Leshen"
  },
  "24": {
   "name": "Pukei-Pukei",
@@ -277,7 +296,8 @@
     "fire",
     2
    ]
-  ]
+  ],
+  "name_en": "Pukei-Pukei"
  },
  "25": {
   "name": "Nergigante",
@@ -291,7 +311,8 @@
     "dragon",
     2
    ]
-  ]
+  ],
+  "name_en": "Nergigante"
  },
  "26": {
   "name": "Xeno'jiiva",
@@ -305,7 +326,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Xeno'jiiva"
  },
  "27": {
   "name": "Kulu-Ya-Ku",
@@ -319,7 +341,8 @@
     "fire",
     2
    ]
-  ]
+  ],
+  "name_en": "Kulu-Ya-Ku"
  },
  "28": {
   "name": "Tzitzi-Ya-Ku",
@@ -333,7 +356,8 @@
     "ice",
     3
    ]
-  ]
+  ],
+  "name_en": "Tzitzi-Ya-Ku"
  },
  "29": {
   "name": "Jyuratodus",
@@ -343,7 +367,8 @@
     "thunder",
     3
    ]
-  ]
+  ],
+  "name_en": "Jyuratodus"
  },
  "30": {
   "name": "Tobi-Kadachi",
@@ -357,7 +382,8 @@
     "fire",
     2
    ]
-  ]
+  ],
+  "name_en": "Tobi-Kadachi"
  },
  "31": {
   "name": "Paolumu",
@@ -371,7 +397,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Paolumu"
  },
  "32": {
   "name": "Legiana",
@@ -385,7 +412,8 @@
     "fire",
     2
    ]
-  ]
+  ],
+  "name_en": "Legiana"
  },
  "33": {
   "name": "Grand Girros",
@@ -399,7 +427,8 @@
     "fire",
     2
    ]
-  ]
+  ],
+  "name_en": "Great Girros"
  },
  "34": {
   "name": "Odogaron",
@@ -413,7 +442,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Odogaron"
  },
  "35": {
   "name": "Radobaan",
@@ -427,7 +457,8 @@
     "ice",
     2
    ]
-  ]
+  ],
+  "name_en": "Radobaan"
  },
  "36": {
   "name": "Vaal Hazak",
@@ -441,7 +472,8 @@
     "dragon",
     3
    ]
-  ]
+  ],
+  "name_en": "Vaal Hazak"
  },
  "37": {
   "name": "Dodogama",
@@ -455,7 +487,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Dodogama"
  },
  "38": {
   "name": "Kulve Taroth",
@@ -469,7 +502,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Kulve Taroth"
  },
  "39": {
   "name": "Bazelgeuse",
@@ -483,7 +517,8 @@
     "ice",
     2
    ]
-  ]
+  ],
+  "name_en": "Bazelgeuse"
  },
  "51": {
   "name": "Vieux Leshen",
@@ -497,7 +532,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Ancient Leshen"
  },
  "61": {
   "name": "Tigrex",
@@ -511,7 +547,8 @@
     "dragon",
     2
    ]
-  ]
+  ],
+  "name_en": "Tigrex"
  },
  "62": {
   "name": "Nargacuga",
@@ -525,7 +562,8 @@
     "fire",
     2
    ]
-  ]
+  ],
+  "name_en": "Nargacuga"
  },
  "63": {
   "name": "Barioth",
@@ -539,7 +577,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Barioth"
  },
  "64": {
   "name": "Deviljho Carnage",
@@ -553,7 +592,8 @@
     "dragon",
     3
    ]
-  ]
+  ],
+  "name_en": "Savage Deviljho"
  },
  "65": {
   "name": "Brachydios",
@@ -567,7 +607,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Brachydios"
  },
  "66": {
   "name": "Glavenus",
@@ -581,7 +622,8 @@
     "ice",
     2
    ]
-  ]
+  ],
+  "name_en": "Glavenus"
  },
  "67": {
   "name": "Glavenus Acide",
@@ -595,7 +637,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Acidic Glavenus"
  },
  "68": {
   "name": "Anjanath Tonnerre",
@@ -609,7 +652,8 @@
     "fire",
     2
    ]
-  ]
+  ],
+  "name_en": "Fulgur Anjanath"
  },
  "69": {
   "name": "Pukei-Pukei Corail",
@@ -623,7 +667,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Coral Pukei-Pukei"
  },
  "70": {
   "name": "Nergigante Chaos",
@@ -637,7 +682,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Ruiner Nergigante"
  },
  "71": {
   "name": "Tobi-Kadachi Vipère",
@@ -651,7 +697,8 @@
     "ice",
     2
    ]
-  ]
+  ],
+  "name_en": "Viper Tobi-Kadachi"
  },
  "72": {
   "name": "Paolumu Belladone",
@@ -665,7 +712,8 @@
     "fire",
     2
    ]
-  ]
+  ],
+  "name_en": "Nightshade Paolumu"
  },
  "73": {
   "name": "Legiana Blizzard",
@@ -679,7 +727,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Shrieking Legiana"
  },
  "74": {
   "name": "Odogaron Désastre",
@@ -693,7 +742,8 @@
     "fire",
     2
    ]
-  ]
+  ],
+  "name_en": "Ebony Odogaron"
  },
  "75": {
   "name": "Vaal Hazak Fléau",
@@ -707,7 +757,8 @@
     "dragon",
     2
    ]
-  ]
+  ],
+  "name_en": "Blackveil Vaal Hazak"
  },
  "76": {
   "name": "Bazelgeuse Vulcan",
@@ -721,7 +772,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Seething Bazelgeuse"
  },
  "77": {
   "name": "Beotodus",
@@ -735,7 +787,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Beotodus"
  },
  "78": {
   "name": "Banbaro",
@@ -749,7 +802,8 @@
     "fire",
     2
    ]
-  ]
+  ],
+  "name_en": "Banbaro"
  },
  "79": {
   "name": "Velkhana",
@@ -763,7 +817,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Velkhana"
  },
  "80": {
   "name": "Namielle",
@@ -777,7 +832,8 @@
     "dragon",
     2
    ]
-  ]
+  ],
+  "name_en": "Namielle"
  },
  "81": {
   "name": "Shara Ishvalda",
@@ -791,7 +847,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Shara Ishvalda"
  },
  "87": {
   "name": "Alatreon",
@@ -805,7 +862,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Alatreon"
  },
  "88": {
   "name": "Rathian d'or",
@@ -819,7 +877,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Gold Rathian"
  },
  "89": {
   "name": "Rathalos d'argent",
@@ -833,7 +892,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Silver Rathalos"
  },
  "90": {
   "name": "Yian Garuga",
@@ -847,7 +907,8 @@
     "dragon",
     2
    ]
-  ]
+  ],
+  "name_en": "Yian Garuga"
  },
  "91": {
   "name": "Rajang",
@@ -857,7 +918,8 @@
     "ice",
     3
    ]
-  ]
+  ],
+  "name_en": "Rajang"
  },
  "92": {
   "name": "Rajang Orage",
@@ -867,7 +929,8 @@
     "ice",
     3
    ]
-  ]
+  ],
+  "name_en": "Furious Rajang"
  },
  "93": {
   "name": "Tigrex Berserk",
@@ -881,7 +944,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Brute Tigrex"
  },
  "94": {
   "name": "Zinogre",
@@ -895,12 +959,14 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Zinogre"
  },
  "95": {
   "name": "Zinogre Stygien",
   "capture": 20,
-  "weak": []
+  "weak": [],
+  "name_en": "Stygian Zinogre"
  },
  "96": {
   "name": "Brachydios Tempête",
@@ -914,7 +980,8 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Raging Brachydios"
  },
  "97": {
   "name": "Safi'jiiva",
@@ -928,12 +995,14 @@
     "water",
     2
    ]
-  ]
+  ],
+  "name_en": "Safi'jiiva"
  },
  "98": {
   "name": "Mannequin d'entraînement",
   "capture": 0,
-  "weak": []
+  "weak": [],
+  "name_en": "Training Dummy"
  },
  "99": {
   "name": "Yian Garuga Balafré",
@@ -947,7 +1016,8 @@
     "dragon",
     2
    ]
-  ]
+  ],
+  "name_en": "Scarred Yian Garuga"
  },
  "100": {
   "name": "Barioth Crocgivre",
@@ -961,7 +1031,8 @@
     "thunder",
     2
    ]
-  ]
+  ],
+  "name_en": "Frostfang Barioth"
  },
  "101": {
   "name": "Fatalis",
@@ -975,6 +1046,7 @@
     "fire",
     2
    ]
-  ]
+  ],
+  "name_en": "Fatalis"
  }
 }
