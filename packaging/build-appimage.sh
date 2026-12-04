@@ -55,7 +55,8 @@ Terminal=false
 Categories=Game;
 DESK
 
-# 6. Empaquetage
+# 6. Empaquetage (droits de lecture pour tous les utilisateurs)
+chmod -R a+rX "$APPDIR"
 curl -sfL -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
 chmod +x appimagetool
 ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool --no-appstream "$APPDIR" "$ROOT/MHW-Tracker-x86_64.AppImage"
