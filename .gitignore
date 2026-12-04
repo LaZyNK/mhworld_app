@@ -4,3 +4,4 @@ dist/
 *.spec
 *.bak
 *.new
+.venv/

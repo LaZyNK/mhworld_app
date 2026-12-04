@@ -30,9 +30,10 @@ HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 # ---------------------------------------------------------------------------
 # Version et mise à jour automatique
 # ---------------------------------------------------------------------------
-VERSION = 3
+VERSION = 4
 UPDATE_BASE = "https://raw.githubusercontent.com/LaZyNK/mhworld_app/main/"
-UPDATE_FILES = ["mhw_tracker.py", "monsters.json", "LISEZMOI.md", "lancer.sh", "lancer.bat"]
+# Garder LISEZMOI.md dans le dépôt : les versions ≤ 3 le téléchargent encore.
+UPDATE_FILES = ["mhw_tracker.py", "monsters.json", "README.md", "LISEZMOI.md", "lancer.sh", "lancer.bat"]
 
 
 def check_for_update(quiet=False) -> bool:
@@ -1095,7 +1096,7 @@ foreach ($dir in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFo
     desktop.write_text(
         "[Desktop Entry]\nType=Application\nName=MHW Tracker\n"
         "Comment=Overlay Monster Hunter: World\n"
-        f"Exec=python3 \"{script}\"\nPath={script.parent}\nIcon=applications-games\n"
+        f"Exec=\"{sys.executable}\" \"{script}\"\nPath={script.parent}\nIcon=applications-games\n"
         "Terminal=false\nCategories=Game;\n", encoding="utf-8")
     print(f"Raccourci créé : {desktop} (visible dans le menu des applications)")
     return 0

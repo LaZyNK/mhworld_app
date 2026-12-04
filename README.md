@@ -1,0 +1,162 @@
+# MHW Tracker
+
+Overlay pour **Monster Hunter: World** (Windows et Linux, dont Fedora et SteamOS), à afficher par-dessus le jeu :
+
+- les **PV des grands monstres**, avec une barre graduée
+- **CAPTURABLE** : le badge passe au vert et clignote quand le monstre descend sous son seuil de capture (le repère blanc sur la barre montre ce seuil)
+- le **temps passé en mission**
+- les **2 plus grosses faiblesses élémentaires** de chaque monstre, en étoiles, comme dans le carnet de chasse
+- le **monstre ciblé** (lock-on, épinglé sur la carte ou cible de quête) mis en avant
+
+L'overlay lit seulement la mémoire du jeu. Il n'injecte rien et ne modifie rien.
+Il est prévu pour la **dernière version de MHW (15.23)**, qui n'est plus mise à jour.
+
+> **Dans le jeu**, mets l'affichage en **Fenêtré sans bordure** (Options › Affichage). En plein écran exclusif, l'overlay reste caché derrière le jeu.
+
+**Sommaire :** [Windows](#windows) · [Linux](#linux) · [Utilisation](#utilisation) · [Mises à jour](#mises-à-jour-automatiques) · [Problèmes fréquents](#problèmes-fréquents)
+
+---
+
+## Windows
+
+### 1. Installer Python (une seule fois)
+1. Télécharge Python sur **https://www.python.org/downloads/** et lance l'installateur.
+2. Sur le premier écran, **coche « Add python.exe to PATH »**, puis clique sur *Install Now*.
+
+### 2. Récupérer MHW Tracker
+1. Sur cette page GitHub, bouton vert **Code** › **Download ZIP**.
+2. Décompresse le ZIP dans un **dossier fixe**, par exemple `Documents\mhw-tracker`. Le raccourci pointera vers ce dossier, donc ne le déplace plus ensuite.
+
+### 3. Installer et créer le raccourci (une seule fois)
+1. Ouvre le dossier, clique dans la **barre d'adresse** de l'explorateur, tape `cmd` et appuie sur Entrée.
+2. Dans la fenêtre noire, tape ces deux commandes :
+   ```
+   python -m pip install PyQt6
+   python mhw_tracker.py --raccourci
+   ```
+3. Un raccourci **MHW Tracker** apparaît sur le bureau et dans le menu Démarrer.
+
+Ensuite, il suffit de **double-cliquer sur le raccourci** : l'overlay se lance sans fenêtre noire.
+
+> Si le jeu est lancé en administrateur, lance aussi MHW Tracker en administrateur.
+
+---
+
+## Linux
+
+Python 3 est déjà installé sur presque toutes les distributions. Il manque seulement **PyQt6**, qui sert à dessiner l'overlay.
+
+### 1. Récupérer MHW Tracker
+```bash
+git clone https://github.com/LaZyNK/mhworld_app.git ~/mhw-tracker
+```
+Sans `git` : bouton vert **Code** › **Download ZIP**, puis décompresse le ZIP dans `~/mhw-tracker`.
+
+### 2. Installer PyQt6 selon ta distribution
+
+| Distribution | Commande |
+|---|---|
+| **Fedora** | `sudo dnf install python3-pyqt6` |
+| **Ubuntu 24.04+, Linux Mint 22+, Pop!_OS, Debian 12+** | `sudo apt install python3-pyqt6 libxcb-cursor0` |
+| **Arch, Manjaro, EndeavourOS, CachyOS** | `sudo pacman -S python-pyqt6` |
+| **openSUSE** | `sudo zypper install python3-PyQt6` |
+| **SteamOS (Steam Deck)**, **Bazzite** ou une ancienne Ubuntu | voir [SteamOS / sans paquet système](#steamos--steam-deck-et-systèmes-sans-paquet-pyqt6) |
+
+### 3. Autoriser la lecture de la mémoire du jeu (selon la distribution)
+Vérifie ce réglage :
+```bash
+cat /proc/sys/kernel/yama/ptrace_scope
+```
+- **`0`** : rien à faire. C'est en général le cas sur Fedora, Arch et SteamOS.
+- **`1` ou plus** (Ubuntu, Mint, Pop!_OS, Debian…) : un réglage de sécurité empêche un programme de lire la mémoire d'un autre. Pour l'autoriser :
+  ```bash
+  sudo sysctl kernel.yama.ptrace_scope=0            # jusqu'au prochain redémarrage
+  # ou, de façon permanente :
+  echo 'kernel.yama.ptrace_scope = 0' | sudo tee /etc/sysctl.d/10-mhw-tracker.conf
+  ```
+  Ce réglage s'applique à tout le système : remets-le à `1` si tu n'utilises plus l'outil.
+
+### 4. Lancer et créer le raccourci
+```bash
+cd ~/mhw-tracker
+./lancer.sh --raccourci   # une seule fois : ajoute « MHW Tracker » au menu des applications
+./lancer.sh               # lance l'overlay
+```
+
+### SteamOS (Steam Deck) et systèmes sans paquet PyQt6
+Le système de SteamOS est en lecture seule : on installe donc PyQt6 **dans le dossier de l'outil**, sans toucher au système.
+1. Passe en **mode Bureau** (bouton Steam › Alimentation › Passer au bureau) et ouvre **Konsole**.
+2. Tape :
+   ```bash
+   git clone https://github.com/LaZyNK/mhworld_app.git ~/mhw-tracker
+   cd ~/mhw-tracker
+   python -m venv .venv
+   .venv/bin/pip install PyQt6
+   ./lancer.sh --raccourci
+   ```
+3. Lance ensuite **MHW Tracker** depuis le menu des applications (ou `./lancer.sh`). `lancer.sh` utilise automatiquement ce PyQt6 local.
+
+> **Limite de SteamOS :** l'overlay ne s'affiche **qu'en mode Bureau**. En mode Jeu, l'écran est géré par gamescope, qui n'affiche aucune autre fenêtre par-dessus le jeu.
+> Les mêmes commandes marchent sur **Bazzite** ou sur une ancienne Ubuntu qui n'a pas le paquet `python3-pyqt6`. Sur Ubuntu/Debian, installe d'abord `sudo apt install python3-venv libxcb-cursor0`.
+
+### Sans overlay (rien à installer)
+Le mode console marche avec le Python déjà présent, sans PyQt6. Les infos s'affichent dans le terminal, sur un second écran par exemple :
+```bash
+python3 mhw_tracker.py --console
+```
+
+---
+
+## Utilisation
+
+**À la souris, sur l'overlay :**
+- **Clic gauche maintenu** : déplacer l'overlay (la position est retenue)
+- **Clic molette** : changer de mode d'affichage (le choix est retenu)
+  - *cible en avant* (par défaut) : le monstre ciblé en grand et encadré en doré, les autres en petites lignes
+  - *tous les monstres* : tout le monde en grand
+  - *cible seule* : uniquement le monstre ciblé
+- **Clic droit** : quitter
+
+**Options au lancement** (à ajouter après `python mhw_tracker.py` ou `./lancer.sh`) :
+
+| Option | Effet |
+|---|---|
+| `--scale 1.3` | agrandir l'overlay |
+| `--mode tous` / `cible` / `cible_seule` | forcer un mode d'affichage |
+| `--click-through` | les clics traversent l'overlay (place-le d'abord) |
+| `--console` | affichage dans le terminal, sans overlay |
+| `--sans-maj` | ne pas chercher de mise à jour au démarrage |
+| `--raccourci` | créer le raccourci (bureau et menu Démarrer, ou menu des applications sous Linux) |
+
+---
+
+## Mises à jour automatiques
+
+À chaque lancement, l'overlay vérifie sur GitHub si une nouvelle version existe. Si c'est le cas, il la télécharge, remplace ses fichiers et redémarre tout seul. L'ancienne version est gardée à côté (fichiers `.bak`).
+Sans internet, il démarre simplement avec la version actuelle.
+
+---
+
+## Problèmes fréquents
+
+| Problème | Solution |
+|---|---|
+| L'overlay reste derrière le jeu | Mets le jeu en **Fenêtré sans bordure**. Sous Linux Wayland (GNOME, KDE), l'overlay passe par XWayland comme le jeu : c'est automatique. |
+| « Accès refusé à la mémoire du jeu » (Linux) | Voir l'étape [3](#3-autoriser-la-lecture-de-la-mémoire-du-jeu-selon-la-distribution). |
+| « Accès refusé » (Windows) | Lance MHW Tracker en administrateur si le jeu l'est. |
+| `Could not load the Qt platform plugin "xcb"` | `sudo apt install libxcb-cursor0` (Ubuntu/Debian) ou `sudo dnf install xcb-util-cursor` (Fedora). |
+| `python` introuvable (Windows) | Réinstalle Python en cochant **« Add python.exe to PATH »**. |
+| Les PV restent vides ou semblent faux | Lance le mode `--console` pendant une quête et ouvre une *issue* sur GitHub avec une capture. |
+
+---
+
+## Crédits
+
+- Adresses mémoire, structures et seuils de capture : [HunterPie](https://github.com/HunterPie/HunterPie) (Apache 2.0)
+- Noms français des monstres : [HunterPie/Localization](https://github.com/HunterPie/Localization) (MIT)
+- Faiblesses élémentaires (étoiles) : [MHWorldData](https://github.com/gatheringhallstudios/MHWorldData) (MIT)
+
+Monster Hunter est une marque de Capcom. Ce projet de fans n'est ni affilié à Capcom, ni approuvé par Capcom.
+
+### Publier une nouvelle version (développement)
+Augmenter `VERSION` dans `mhw_tracker.py` **et** le nombre dans `version.json` (même valeur), puis pousser sur `main` : les overlays installés se mettront à jour au prochain lancement.
