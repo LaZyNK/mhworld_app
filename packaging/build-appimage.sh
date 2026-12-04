@@ -25,11 +25,11 @@ QTLIB=$(dirname "$(find "$APPDIR/opt" -name 'libQt6XcbQpa.so.6' | head -1)")
 echo "Bibliothèques Qt : $QTLIB"
 mkdir -p tmpdeb
 (cd tmpdeb && apt-get download libxcb-cursor0 libxcb-util1 libxcb-image0 libxcb-render-util0 \
-    libxcb-icccm4 libxcb-keysyms1 libxkbcommon-x11-0 && for d in *.deb; do dpkg -x "$d" x; done)
+    libxcb-icccm4 libxcb-keysyms1 libxkbcommon-x11-0 libxcb-shape0 libxcb-xkb1 && for d in *.deb; do dpkg -x "$d" x; done)
 cp -a tmpdeb/x/usr/lib/x86_64-linux-gnu/*.so.* "$QTLIB/"
 ls "$QTLIB" | grep -E 'xcb-|xkbcommon-x11'
 # Vérification : plus aucune dépendance manquante pour le module xcb de Qt
-MISSING=$(LD_LIBRARY_PATH="$QTLIB" ldd "$(find "$APPDIR/opt" -name libqxcb.so | head -1)" | grep "not found" || true)
+MISSING=$(LD_LIBRARY_PATH="$QTLIB" ldd "$(find "$APPDIR/opt" -name libqxcb.so | head -1)" | grep "not found" | grep -E "xcb|xkbcommon" || true)   # libEGL, libGL… : fournis par le système
 if [ -n "$MISSING" ]; then echo "Dépendances manquantes :"; echo "$MISSING"; exit 1; fi
 
 # 4. L'application
