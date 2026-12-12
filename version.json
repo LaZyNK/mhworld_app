@@ -1,4 +1,4 @@
 {
- "version": 8,
- "notes": "- Choix de la langue : français ou anglais (badge FR/EN dans l'en-tête, ou --langue fr|en). Noms des monstres traduits. / Language choice: French or English (FR/EN badge in the header, or --lang fr|en). Monster names translated.\n- README en anglais (README.en.md). / English README (README.en.md)."
+ "version": 9,
+ "notes": "- Contour rouge pulsé et mention « ENRAGÉ » quand un monstre est enragé. / Pulsing red outline and \"ENRAGED\" label when a monster is enraged."
 }

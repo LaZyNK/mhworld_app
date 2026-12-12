@@ -30,7 +30,7 @@ HERE = Path(getattr(sys, "_MEIPASS", Path(__file__).resolve().parent))
 # ---------------------------------------------------------------------------
 # Version et mise à jour automatique
 # ---------------------------------------------------------------------------
-VERSION = 8
+VERSION = 9
 REPO = "LaZyNK/mhworld_app"
 RELEASES_API = f"https://api.github.com/repos/{REPO}/releases/latest"
 RELEASES_PAGE = f"https://github.com/{REPO}/releases"
@@ -60,6 +60,7 @@ TEXTS = {
                        "run MHW Tracker as administrator too."),
     "mission": ("Mission", "Quest"),
     "no_monster": ("Aucun grand monstre dans la zone", "No large monster in the area"),
+    "enraged": ("ENRAGÉ", "ENRAGED"),
     "st_dead": ("MORT / CAPTURÉ", "DEAD / CAPTURED"),
     "st_capturable": ("CAPTURABLE", "CAPTURABLE"),
     "st_capture_at": ("CAPTURE ≤ {pct} %", "CAPTURE ≤ {pct}%"),
@@ -259,6 +260,7 @@ MON_EM_STRING_PTR = 0x2A0
 MON_ID = 0x12280
 MON_HEALTH_PTR = 0x7670
 MON_HEALTH_VALUES = 0x60  # float max, float current
+MON_ENRAGE = 0x1BE30 + 0x24  # float durée restante, float durée max (MHWMonsterStatusStructure)
 
 # Structure de quête
 QUEST_ID = 0x4C
@@ -591,6 +593,7 @@ class GameReader:
             if max_hp <= 0 or max_hp > 1e7:
                 continue
 
+            rage = m.floats(mon + MON_ENRAGE, 2) or (0.0, 0.0)
             info = self.db.get(mid, {"name": f"Monstre #{mid}", "capture": 0})
             ratio = max(0.0, min(1.0, cur_hp / max_hp))
             threshold = info["capture"] / 100.0
@@ -606,6 +609,7 @@ class GameReader:
                 "can_be_captured": threshold > 0,
                 "capturable": threshold > 0 and 0 < cur_hp and ratio <= threshold,
                 "dead": cur_hp <= 0,
+                "enraged": cur_hp > 0 and 0 < rage[0] < 10000,
                 "locked": locked_idx is not None and m.i32(mon + MON_LIST_INDEX) == locked_idx,
                 "pinned": pinned == mon,
             })
@@ -717,6 +721,8 @@ def run_console(conn: Connection, interval: float):
                         tag = "  (" + tr("st_no_capture") + ")"
                     else:
                         tag = "  " + tr("st_capture_at", pct=int(mon["capture_threshold"] * 100))
+                    if mon.get("enraged"):
+                        tag += "  🔥 " + tr("enraged")
                     mark = "◎ " if mon["target"] else "  "
                     lines.append(
                         f"{mark}{mon['name']:<22} {mon['hp']:>7.0f}/{mon['max_hp']:<7.0f} "
@@ -768,6 +774,7 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
     C_RED = QtGui.QColor(206, 62, 54)
     C_ORANGE = QtGui.QColor(232, 142, 48)
     C_TRACK = QtGui.QColor(40, 36, 32)
+    C_RAGE = QtGui.QColor(255, 70, 40)
 
     def F(size, bold=False):
         f = QtGui.QFont("Sans", size, QtGui.QFont.Weight.Bold if bold else QtGui.QFont.Weight.Normal)
@@ -1087,7 +1094,7 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
             threading.Thread(target=self._install_update, daemon=True).start()
 
         def _animate(self):
-            if self.snap and any(x["capturable"] for x in self.snap["monsters"]):
+            if self.snap and any(x["capturable"] or x.get("enraged") for x in self.snap["monsters"]):
                 self.update()
 
         def layout_rows(self) -> list[tuple[dict, bool]]:
@@ -1298,6 +1305,13 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
                         p.setPen(QtGui.QPen(QtGui.QColor(255, 255, 255, 18), 1))
                         p.setBrush(QtGui.QColor(255, 255, 255, 8))
                     p.drawRoundedRect(card, 8, 8)
+                    if mon.get("enraged"):
+                        rc = QtGui.QColor(C_RAGE); rc.setAlpha(int(120 + 120 * glow))
+                        p.setPen(QtGui.QPen(rc, 2.5)); p.setBrush(Qt.BrushStyle.NoBrush)
+                        p.drawRoundedRect(card.adjusted(-2, -2, 2, 2), 10, 10)
+                        p.setFont(F(7, True)); p.setPen(C_RAGE)
+                        p.drawText(QtCore.QRectF(card.right() - 90, card.bottom() - 17, 80, 14),
+                                   Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter, tr("enraged"))
                     if mon["capturable"]:
                         gc = QtGui.QColor(C_GREEN); gc.setAlpha(int(40 + 90 * glow))
                         p.setPen(QtGui.QPen(gc, 2)); p.setBrush(Qt.BrushStyle.NoBrush)
@@ -1322,7 +1336,8 @@ def run_overlay(conn: Connection, interval: float, click_through: bool, scale: f
                     cy = y + COMPACT_H / 2
                     ring = C_GREEN if mon["capturable"] else QtGui.QColor(90, 80, 66)
                     emblem(p, 24, cy, 10, mon, ring)
-                    p.setFont(F(9)); p.setPen(C_MUTED)
+                    p.setFont(F(9, mon.get("enraged", False)))
+                    p.setPen(C_RAGE if mon.get("enraged") else C_MUTED)
                     p.drawText(QtCore.QRectF(40, y, 100, COMPACT_H), Qt.AlignmentFlag.AlignVCenter, mon["name"])
                     draw_bar(p, QtCore.QRectF(142, cy - 4, w - 142 - 70, 8), mon, ticks=False)
                     if mon["capturable"]:
